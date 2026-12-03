@@ -20,10 +20,10 @@ export async function loadAuthorizedTrainingProgress(client:Client):Promise<{row
     client.from("ja_training_plan_exercises").select("id,plan_version_id,exercise_key,variant_key,target_sets,target_repetitions,target_load_kg").limit(400),
     client.from("ja_training_sessions").select("id,plan_id,plan_version_id,performed_at,planned_for,status,session_pse,session_pse_scale").limit(300),
     client.from("ja_training_executions").select("id,session_id,plan_version_id,plan_exercise_id").limit(600),
-    client.from("ja_training_sets").select("execution_id,ordinal,kind,repetitions,load_kg").limit(1500)
+    client.from("ja_training_sets").select("execution_id,ordinal,kind,repetitions,load_kg").limit(900)
   ]);
   const queryResults=[plans,versions,exercises,sessions,executions,sets];
-  const limits=[100,200,400,300,600,1500];
+  const limits=[100,200,400,300,600,900];
   if(queryResults.some((r,i)=>r.error||!Array.isArray(r.data)||r.data.length>=limits[i])){
     return {rows:[],error:"Não foi possível carregar um histórico completo e autorizado. Tente novamente ou solicite paginação."};
   }

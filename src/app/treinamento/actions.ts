@@ -88,11 +88,14 @@ export async function recordFullTrainingSession(_state: Result, form: FormData):
   let payload: unknown;
   try { payload=JSON.parse(serialized); }
   catch { return {message:"Formato de sessão inválido."}; }
+  const requestId=stringValue(form,"requestId",36);
+  if(!requestId || !uuid.test(requestId)) return {message:"Identificador de envio inválido; não foi possível registrar."};
   const parsed=validateTrainingPayload(payload);
   if(!parsed.ok || !parsed.value) return {message:parsed.error??"Revise os dados da sessão."};
   const {client}=await requirePanel("student");
   try {
-    const {error}=await client.rpc("ja_training_record_session",{
+    const {error}=await client.rpc("ja_training_record_session_once",{
+      p_request_id:requestId,
       p_plan:parsed.value.planId,
       p_session_pse:parsed.value.sessionPse,
       p_executions:parsed.value.executions

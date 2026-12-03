@@ -29,7 +29,7 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
  const [showAbsolute,setShowAbsolute]=useState(true);
  const [showPercent,setShowPercent]=useState(true);
  const key=keys.includes(selection)?selection:keys[0];
- const series=useMemo(()=>key?progressSeries(rows,key,metric):[],[rows,key,metric]);
+ const series=useMemo(()=>(key?progressSeries(rows,key,metric):[]) as (TrainingHistoryRow & {value:number|null;percentageDelta:number|null;absoluteDelta:number|null;change:string})[],[rows,key,metric]);
  const percentChart=chartMeasure==="percent"&&metrics[metric].percentage;
  const values=series.map(x=>percentChart?x.percentageDelta:x.value).filter((x):x is number=>typeof x==="number"&&Number.isFinite(x));
  const min=Math.min(0,...values),max=Math.max(1,...values);

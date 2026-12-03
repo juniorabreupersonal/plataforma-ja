@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requirePanel } from "@/lib/panels/server";
 import { trainingFeatureEnabled } from "@/lib/training/feature";
+import { loadAuthorizedTrainingProgress } from "@/lib/training/read-progress";
+import { TrainingProgress } from "@/components/treinamento/progress-chart";
 import { PanelShell, PanelCard } from "@/components/paineis/shell";
 import { FullSessionForm } from "@/components/treinamento/full-session-form";
 
@@ -22,6 +24,7 @@ async function StudentTrainingPageContent() {
     client.from("ja_training_plan_exercises").select("id,plan_version_id,exercise_key,variant_key,target_sets,target_repetitions,target_load_kg").limit(150),
     client.from("ja_training_sessions").select("id,plan_id,performed_at,status,session_pse").order("created_at",{ascending:false}).limit(30)
   ]);
+  const progress=await loadAuthorizedTrainingProgress(client);
   const errors=[plansResult.error,versionsResult.error,exercisesResult.error,sessionsResult.error];
   const plans=(!plansResult.error&&Array.isArray(plansResult.data)?plansResult.data:[]) as Plan[];
   const versions=(!versionsResult.error&&Array.isArray(versionsResult.data)?versionsResult.data:[]) as Version[];
@@ -44,12 +47,15 @@ async function StudentTrainingPageContent() {
       })}
       {plans.length===0&&<p className="mt-4 text-sm">Nenhum plano ativo disponível no momento.</p>}
     </PanelCard>
+    <PanelCard title="Evolução do treinamento">
+      {progress.error?<p role="alert">{progress.error}</p>:<TrainingProgress rows={progress.rows} viewer="student"/>}
+    </PanelCard>
     <PanelCard title="Histórico recente">
       <ul className="space-y-3">{sessions.map(s=><li key={s.id} className="rounded-lg border border-white/20 p-3 text-sm">
         {s.performed_at?new Date(s.performed_at).toLocaleString("pt-BR"):"Sem data de execução"} • {s.status} • PSE: {s.session_pse??"Não registrada"}
       </li>)}</ul>
       {sessions.length===0&&<p className="text-sm">Nenhuma sessão registrada.</p>}
-      <p className="mt-3 text-xs">Os valores completos por série e os gráficos comparativos ainda serão integrados ao histórico. Registros corrigidos, sessões parciais e envio idempotente permanecem pendentes.</p>
+      <p className="mt-3 text-xs">O comparativo de exercícios agora utiliza registros disponíveis via RLS. Correções auditadas, sessões parciais e envio idempotente permanecem pendentes.</p>
     </PanelCard>
   </PanelShell>;
 }

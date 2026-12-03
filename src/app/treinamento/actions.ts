@@ -56,28 +56,9 @@ export async function approveTrainingDraft(_state: Result, form: FormData): Prom
   } catch { return {message:"Serviço indisponível. Não foi possível confirmar a aprovação."}; }
 }
 
-export async function recordTrainingSession(_state: Result, form: FormData): Promise<Result> {
-  if (!trainingFeatureEnabled) return blocked();
-  const plan=stringValue(form,"plan",36),exerciseId=stringValue(form,"exerciseId",36);
-  const repetitions=numberValue(form,"repetitions",0,1000,true);
-  const loadKg=numberValue(form,"loadKg",0,99999,false);
-  const pse=numberValue(form,"pse",0,10,false);
-  const kind=stringValue(form,"kind",20);
-  if (!plan || !exerciseId || !uuid.test(plan) || !uuid.test(exerciseId)
-      || repetitions===null || !kind || !["working","warmup","approach"].includes(kind)
-      || (form.get("loadKg")!=="" && loadKg===null)
-      || (form.get("pse")!=="" && pse===null))
-    return {message:"Revise o plano, exercício, número de repetições, carga e esforço."};
-  const {client}=await requirePanel("student");
-  try {
-    const {error}=await client.rpc("ja_training_record_session",{
-      p_plan:plan,p_session_pse:pse,
-      p_executions:[{exerciseId,sets:[{kind,repetitions,loadKg}]}]
-    });
-    if (error) return {message:"Não foi possível registrar. Verifique sua prescrição autorizada."};
-    revalidatePath("/aluno/treinamento");
-    return {message:"Sessão com uma série registrada. Confira seu histórico."};
-  } catch { return {message:"Serviço indisponível. Não foi possível confirmar o registro."}; }
+/** Legacy one-series endpoint deliberately disabled to prevent bypass of idempotency. */
+export async function recordTrainingSession(_state: Result, _form: FormData): Promise<Result> {
+  return {message:"Formulário antigo desativado. Utilize o diário completo, com envio protegido."};
 }
 
 /** One atomic session; server validates again, RPC authorizes the real student. */

@@ -1,0 +1,26 @@
+name: Training history SQL - disposable PostgreSQL
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/proposals/**'
+      - 'supabase/tests/training_history_security.sql'
+      - 'scripts/test-training-schema-local.sh'
+      - '.github/workflows/training-history-postgres.yml'
+permissions:
+  contents: read
+jobs:
+  training-history:
+    name: Synthetic Auth RLS in isolated PostgreSQL 17
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate shell syntax
+        run: bash -n scripts/test-training-schema-local.sh
+      - name: Download official disposable PostgreSQL image
+        run: docker pull postgres:17
+      - name: Create temporary no-network database and test proposal
+        run: bash scripts/test-training-schema-local.sh

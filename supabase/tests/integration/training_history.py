@@ -11,6 +11,10 @@ def safe_uuid(session):
     value = session['user']['id']
     return str(uuid.UUID(value))
 
+def submit_session(stack, actor, payload):
+    return stack.api('/rest/v1/rpc/ja_training_record_session_once', actor, 'POST',
+      {**payload, 'p_request_id':str(uuid.uuid4())})
+
 def exercise(stack):
     owner = stack.signup('training-owner')
     professional = stack.signup('training-professional')
@@ -107,11 +111,11 @@ def exercise(stack):
     execution=[{'exerciseId':new_id,'sets':[{'kind':'working','repetitions':10,'loadKg':25,
                                               'restSeconds':90,'rir':2,'rpe':8}]}]
     entry={'p_plan':plan_id,'p_executions':execution,'p_session_pse':7}
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',professional,'POST',entry)
+    status, _, _=submit_session(stack,professional,entry)
     check(status in (401,403),'profissional não se passa pelo aluno para registrar treino')
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',outsider,'POST',entry)
+    status, _, _=submit_session(stack,outsider,entry)
     check(status in (401,403),'terceiro não registra treino')
-    status, session_id, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',entry)
+    status, session_id, _=submit_session(stack,student,entry)
     check(status==200 and isinstance(session_id,str) and bool(uuid.UUID(session_id)),
           'aluno registra sessão com séries e PSE')
     status, row, _=stack.api('/rest/v1/ja_training_sets?select=repetitions,load_kg',student)
@@ -119,12 +123,12 @@ def exercise(stack):
           'séries reais ficam visíveis exclusivamente ao aluno/profissional')
     bad_entry={'p_plan':plan_id,'p_executions':[{'exerciseId':'70000000-0000-4000-8000-000000000001',
       'sets':[{'kind':'working','repetitions':10,'loadKg':50}]}], 'p_session_pse':7}
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',bad_entry)
+    status, _, _=submit_session(stack,student,bad_entry)
     check(status in (400,403,409),'exercício de versão diferente é rejeitado sem gravação parcial')
     audit_count=stack.sql("select count(*) from public.audit_events where target_type like 'ja_training_%';").stdout.strip()
     check(int(audit_count)>=3,'aprovação, criação e execução produzem auditoria')
     total_before=len(stack.rows('ja_training_sessions',student))
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',
+    status, _, _=submit_session(stack,student,
       {**entry,'p_session_pse':11})
     check(status in (400,403,409),'PSE inválida é rejeitada')
     check(len(stack.rows('ja_training_sessions',student))==total_before,'registro inválido não cria sessão')
@@ -165,7 +169,7 @@ def exercise(stack):
         {'kind':'working','repetitions':8,'loadKg':30,'restSeconds':90,'rir':2,'rpe':8}]},
       {'exerciseId':parts[1]['id'],'sets':[
         {'kind':'working','repetitions':12,'loadKg':10,'restSeconds':60,'rir':2,'rpe':7}]}]}
-    status, recorded, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',composite)
+    status, recorded, _=submit_session(stack,student,composite)
     check(status==200 and isinstance(recorded,str),'aluno grava sessão composta em uma operação')
     status, executions, _=stack.api('/rest/v1/ja_training_executions?session_id=eq.'+recorded+'&select=id,performed_order',student)
     check(status==200 and len(executions)==2,'sessão contém dois exercícios')
@@ -177,7 +181,7 @@ def exercise(stack):
     invalid={**composite,'p_executions':[
       composite['p_executions'][0],
       {'exerciseId':parts[1]['id'],'sets':[{'kind':'working','repetitions':-1,'loadKg':10}]}]}
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',invalid)
+    status, _, _=submit_session(stack,student,invalid)
     check(status in (400,403,409),'falha na segunda execução é rejeitada')
     check(len(stack.rows('ja_training_sessions',student))==before_count,
           'falha no fim da sessão não grava exercícios anteriores parcialmente')
@@ -187,7 +191,7 @@ def exercise(stack):
       where id='40000000-0000-4000-8000-000000000001';""")
     check(stack.rows('ja_training_plans',professional) == [],'profissional perde acesso após encerramento')
     check(len(stack.rows('ja_training_plans',student)) == 3,'aluno mantém histórico após encerramento')
-    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',entry)
+    status, _, _=submit_session(stack,student,entry)
     check(status in (401,403),'vínculo encerrado impede novas execuções')
 
 def main():

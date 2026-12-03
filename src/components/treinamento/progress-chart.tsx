@@ -84,7 +84,7 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
         <text x={p.x} y="173" fontSize="10" textAnchor="middle" fill="currentColor">{i+1}</text>
       </g>)}
     </svg>
-    <p className="text-xs text-slate-300">Eixo horizontal: ordem cronológica das execuções. Eixo vertical: ${percentChart?"variação percentual desde a referência":"valor absoluto de "+metrics[metric].title}. Os valores ausentes não são tratados como zero; consulte a tabela detalhada.</p>
+    <p className="text-xs text-slate-300">Eixo horizontal: ordem cronológica das execuções. Eixo vertical: {percentChart?"variação percentual desde a referência":"valor absoluto de "+metrics[metric].title}. Os valores ausentes não são tratados como zero; consulte a tabela detalhada.</p>
    </div>}
    {showTable&&<div className="overflow-x-auto">
     <table className="min-w-[560px] w-full text-left text-sm">

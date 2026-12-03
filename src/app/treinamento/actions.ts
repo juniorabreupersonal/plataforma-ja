@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePanel } from "@/lib/panels/server";
 import { trainingFeatureEnabled } from "@/lib/training/feature";
+import { validateTrainingPayload } from "@/lib/training/session-payload.mjs";
 
 type Result = { message: string };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,4 +78,29 @@ export async function recordTrainingSession(_state: Result, form: FormData): Pro
     revalidatePath("/aluno/treinamento");
     return {message:"Sessão com uma série registrada. Confira seu histórico."};
   } catch { return {message:"Serviço indisponível. Não foi possível confirmar o registro."}; }
+}
+
+/** One atomic session; server validates again, RPC authorizes the real student. */
+export async function recordFullTrainingSession(_state: Result, form: FormData): Promise<Result> {
+  if (!trainingFeatureEnabled) return blocked();
+  const serialized=form.get("session");
+  if(typeof serialized!=="string"||serialized.length>50000) return {message:"Dados de sessão ausentes ou excessivos."};
+  let payload: unknown;
+  try { payload=JSON.parse(serialized); }
+  catch { return {message:"Formato de sessão inválido."}; }
+  const parsed=validateTrainingPayload(payload);
+  if(!parsed.ok || !parsed.value) return {message:parsed.error??"Revise os dados da sessão."};
+  const {client}=await requirePanel("student");
+  try {
+    const {error}=await client.rpc("ja_training_record_session",{
+      p_plan:parsed.value.planId,
+      p_session_pse:parsed.value.sessionPse,
+      p_executions:parsed.value.executions
+    });
+    if(error) return {message:"Registro não confirmado. Confira sua prescrição e o vínculo; não reenvie antes de verificar o histórico."};
+    revalidatePath("/aluno/treinamento");
+    return {message:"Sessão completa registrada. Confira o histórico antes de iniciar outro treino."};
+  } catch {
+    return {message:"Não foi possível confirmar o registro. Confira o histórico para evitar duplicação."};
+  }
 }

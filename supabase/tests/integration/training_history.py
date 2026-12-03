@@ -23,6 +23,7 @@ def exercise(stack):
     stack.sql((ROOT / 'supabase/migrations/202611140001_exclusive_owner_panels.sql').read_text())
     stack.sql((ROOT / 'supabase/proposals/202612020001_training_history_draft.sql').read_text())
     stack.sql((ROOT / 'supabase/proposals/202612020002_training_write_rpcs_draft.sql').read_text())
+    stack.sql((ROOT / 'supabase/proposals/202612030001_training_idempotency_draft.sql').read_text())
     stack.sql("notify pgrst, 'reload schema';")
     # Os UUIDs vêm do Auth real e são convertidos/validados como UUID antes de usar SQL.
     o,p,q,s,x = map(safe_uuid,people)
@@ -127,6 +128,23 @@ def exercise(stack):
       {**entry,'p_session_pse':11})
     check(status in (400,403,409),'PSE inválida é rejeitada')
     check(len(stack.rows('ja_training_sessions',student))==total_before,'registro inválido não cria sessão')
+
+    # Repetir envio com mesma chave retorna a mesma sessão sem duplicá-la.
+    request_key=str(uuid.uuid4())
+    once={**entry,'p_request_id':request_key}
+    before_once=len(stack.rows('ja_training_sessions',student))
+    status, once_id, _=stack.api('/rest/v1/rpc/ja_training_record_session_once',student,'POST',once)
+    check(status==200 and isinstance(once_id,str),'primeiro envio idempotente é gravado')
+    status, repeated_id, _=stack.api('/rest/v1/rpc/ja_training_record_session_once',student,'POST',once)
+    check(status==200 and repeated_id==once_id,'mesma chave retorna sessão original')
+    check(len(stack.rows('ja_training_sessions',student))==before_once+1,'retentativa não cria segunda sessão')
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session_once',student,'POST',{**once,'p_session_pse':9})
+    check(status in (400,403,409),'mesma chave com conteúdo alterado é recusada')
+    check(len(stack.rows('ja_training_sessions',student))==before_once+1,'reutilização indevida não altera histórico')
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session_once',outsider,'POST',once)
+    check(status in (401,403),'terceiro não obtém confirmação por repetir chave')
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session_once',student,'POST',{**once,'p_request_id':None})
+    check(status in (400,403),'chave ausente é rejeitada')
 
     # Diário completo: dois exercícios, três séries, uma sessão transacional.
     multi_draft={**draft,'p_title':'Diario multi-exercicio','p_exercises':[

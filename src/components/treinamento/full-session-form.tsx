@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { recordFullTrainingSession } from "@/app/treinamento/actions";
 import { validateTrainingPayload } from "@/lib/training/session-payload.mjs";
 
@@ -28,6 +28,8 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
    sets:Array.from({length:Math.min(e.targetSets,30)},()=>freshSet(e.targetRepetitions,e.targetLoadKg))
  })));
  const [pse,setPse]=useState("");
+ const [requestId,setRequestId]=useState("");
+ useEffect(()=>{setRequestId(crypto.randomUUID());},[]);
  const [submitted,setSubmitted]=useState(false);
  const [localError,setLocalError]=useState("");
  const selected=rows.filter(e=>e.selected);
@@ -48,6 +50,7 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
  return <form action={action} onSubmit={event=>{const check=validateTrainingPayload(JSON.parse(payload));if(!check.ok){event.preventDefault();setLocalError(check.error??"Revise o treino antes de enviar.");return;}setLocalError("");setSubmitted(true);}} className="mt-4 space-y-4">
    <p className="text-sm text-slate-300">Escolha os exercícios realizados e registre todas as séries. Apenas um envio cria uma sessão concluída; este formulário não salva rascunhos.</p>
    <input type="hidden" name="session" value={payload}/>
+   <input type="hidden" name="requestId" value={requestId}/>
    {rows.map(ex=><section key={ex.id} className="rounded-lg border border-white/20 p-3">
      <label className="flex items-start gap-2 font-medium">
        <input aria-label={`Incluir ${ex.label}`} type="checkbox" checked={ex.selected} disabled={pending||submitted} onChange={e=>setRows(prev=>prev.map(v=>v.id===ex.id?{...v,selected:e.target.checked}:v))}/>
@@ -87,11 +90,11 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
      <input value={pse} onChange={e=>setPse(e.target.value)} type="number" min="0" max="10" step="0.5" className={css} disabled={pending||submitted}/>
    </label>
    <p className="text-xs text-slate-300">Os campos vazios ficam sem informação; não serão convertidos em zero. A PSE da sessão é solicitada ao finalizar o treino. Confirme os registros antes de enviar.</p>
-   <button disabled={pending||submitted||selected.length===0} type="submit" className="rounded-lg bg-[#0B5ED7] px-4 py-3 font-medium disabled:opacity-40">
+   <button disabled={pending||submitted||selected.length===0||!requestId} type="submit" className="rounded-lg bg-[#0B5ED7] px-4 py-3 font-medium disabled:opacity-40">
      {pending?"Registrando sessão…":submitted?"Envio solicitado — confira o histórico":"Finalizar e registrar sessão"}
    </button>
    {localError&&<p role="alert" className="text-sm">{localError}</p>}
    <p role="status" className="text-sm">{state.message}</p>
-   {submitted&&<p className="text-xs text-slate-300">Para evitar sessões duplicadas, o formulário foi bloqueado após o envio, mesmo que a resposta falhe. Confira o histórico antes de tentar novamente.</p>}
+   {submitted&&<p className="text-xs text-slate-300">Este envio usa uma chave estável para evitar duplicações se for repetido. O formulário permanece bloqueado até conferir o histórico; não crie uma nova sessão sem verificar o resultado.</p>}
  </form>;
 }

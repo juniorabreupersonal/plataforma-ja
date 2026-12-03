@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { requirePanel } from "@/lib/panels/server";
+import { trainingFeatureEnabled } from "@/lib/training/feature";
+import { PanelShell, PanelCard } from "@/components/paineis/shell";
+import { RecordSessionForm } from "@/components/treinamento/forms";
+
+type Plan={id:string;care_relationship_id:string;title:string;status:string};
+type Version={id:string;plan_id:string;version_number:number;status:string;phase_label:string};
+type Exercise={id:string;plan_version_id:string;exercise_key:string;variant_key:string;target_sets:number;target_repetitions:number;target_load_kg:number|null};
+type Session={id:string;plan_id:string;performed_at:string|null;status:string;session_pse:number|null};
+
+export const dynamic="force-dynamic";
+export default async function StudentTrainingPage() {
+  const {client,permissions}=await requirePanel("student");
+  if(!trainingFeatureEnabled) return <PanelShell title="Treinamento JA — Aluno" permissions={permissions}>
+    <PanelCard title="Módulo em preparação"><p>O registro de treinamento não está liberado neste ambiente. Não envie dados reais.</p><Link href="/aluno" className="mt-3 inline-block underline">Voltar ao painel</Link></PanelCard>
+  </PanelShell>;
+  // RLS é a fonte de autorização: nenhum ID do aluno é aceito do navegador.
+  const [plansResult,versionsResult,exercisesResult,sessionsResult]=await Promise.all([
+    client.from("ja_training_plans").select("id,care_relationship_id,title,status").eq("status","active").limit(50),
+    client.from("ja_training_plan_versions").select("id,plan_id,version_number,status,phase_label").eq("status","approved").limit(100),
+    client.from("ja_training_plan_exercises").select("id,plan_version_id,exercise_key,variant_key,target_sets,target_repetitions,target_load_kg").limit(150),
+    client.from("ja_training_sessions").select("id,plan_id,performed_at,status,session_pse").order("created_at",{ascending:false}).limit(30)
+  ]);
+  const errors=[plansResult.error,versionsResult.error,exercisesResult.error,sessionsResult.error];
+  const plans=(!plansResult.error&&Array.isArray(plansResult.data)?plansResult.data:[]) as Plan[];
+  const versions=(!versionsResult.error&&Array.isArray(versionsResult.data)?versionsResult.data:[]) as Version[];
+  const exercises=(!exercisesResult.error&&Array.isArray(exercisesResult.data)?exercisesResult.data:[]) as Exercise[];
+  const sessions=(!sessionsResult.error&&Array.isArray(sessionsResult.data)?sessionsResult.data:[]) as Session[];
+  return <PanelShell title="Treinamento JA — Aluno" permissions={permissions}>
+    <PanelCard title="Registrar sessão">
+      <p className="text-sm">Homologação com contas sintéticas. Cada envio desta interface experimental registra uma única série de um exercício em uma sessão separada.</p>
+      {errors.some(Boolean)&&<p role="alert" className="mt-3">Alguns dados estão indisponíveis. Nenhum resultado ausente deve ser interpretado como zero.</p>}
+      {plans.map(plan=>{
+        const versionsOfPlan=versions.filter(v=>v.plan_id===plan.id).sort((a,b)=>b.version_number-a.version_number);
+        const latest=versionsOfPlan[0];
+        const available=latest ? exercises.filter(e=>e.plan_version_id===latest.id):[];
+        return <section key={plan.id} className="mt-5 rounded-lg border border-white/20 p-4">
+          <h3 className="font-medium">{plan.title}</h3>
+          <p className="mt-2 text-sm">{latest ? `Versão ${latest.version_number} • ${latest.phase_label}` : "Prescrição ainda não disponível"}</p>
+          {available.map(e=><RecordSessionForm key={e.id} planId={plan.id} exerciseId={e.id} exerciseLabel={`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`}/>)}
+          {available.length===0&&<p className="mt-3 text-sm">Nenhum exercício aprovado disponível.</p>}
+        </section>;
+      })}
+      {plans.length===0&&<p className="mt-4 text-sm">Nenhum plano ativo disponível no momento.</p>}
+    </PanelCard>
+    <PanelCard title="Histórico recente">
+      <ul className="space-y-3">{sessions.map(s=><li key={s.id} className="rounded-lg border border-white/20 p-3 text-sm">
+        {s.performed_at?new Date(s.performed_at).toLocaleString("pt-BR"):"Sem data de execução"} • {s.status} • PSE: {s.session_pse??"Não registrada"}
+      </li>)}</ul>
+      {sessions.length===0&&<p className="text-sm">Nenhuma sessão registrada.</p>}
+      <p className="mt-3 text-xs">Os valores completos por série e os gráficos serão integrados em uma próxima entrega, após validação do fluxo de múltiplas séries.</p>
+    </PanelCard>
+  </PanelShell>;
+}

@@ -27,6 +27,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: node --test tests/training/comparison.test.mjs
+      - run: node --test tests/training/*.test.mjs
       - run: npm run lint
       - run: npm run build

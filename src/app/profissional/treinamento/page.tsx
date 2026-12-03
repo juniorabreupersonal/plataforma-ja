@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { requirePanel } from "@/lib/panels/server";
 import { trainingFeatureEnabled } from "@/lib/training/feature";
@@ -7,7 +8,7 @@ import { CreateDraftForm, ApproveDraftForm } from "@/components/treinamento/form
 type Care = {id:string;student_user_id:string;status:string};
 type Plan = {id:string;care_relationship_id:string;title:string;status:string;created_at:string};
 
-export default async function ProfessionalTrainingPage() {
+async function ProfessionalTrainingPageContent() {
   const {client,userId,permissions}=await requirePanel("professional");
   if(!trainingFeatureEnabled) return <PanelShell title="Treinamento JA — Profissional" permissions={permissions}>
     <PanelCard title="Módulo em preparação"><p>O registro de treinamento ainda não está liberado neste ambiente. Não envie informações reais.</p><Link className="mt-3 inline-block underline" href="/profissional">Voltar ao painel</Link></PanelCard>
@@ -37,4 +38,8 @@ export default async function ProfessionalTrainingPage() {
       {plans.length===0&&<p className="text-sm">Ainda não há planos de treinamento autorizados disponíveis.</p>}
     </PanelCard>
   </PanelShell>;
+}
+
+export default function Page() {
+  return <Suspense fallback={<p>Verificando autorização e carregando treinamento…</p>}><ProfessionalTrainingPageContent /></Suspense>;
 }

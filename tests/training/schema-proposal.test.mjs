@@ -21,7 +21,7 @@ test("a proposta força RLS e só permite escrita de preferências pessoais",()=
   assert.match(sql,/revoke all on public\.%I from public, anon, authenticated, service_role/i);
   assert.match(sql,/with check \(user_id=auth\.uid\(\) and ja_private\.active_user\(\)\)/i);
   assert.doesNotMatch(sql,/grant (?:insert|update|delete)\s+on public\.ja_training_(?:plans|plan_versions|plan_exercises|sessions|executions|sets)/i);
-  assert.doesNotMatch(sql,/create policy [^\n]+ for insert to authenticated/i);
+  assert.doesNotMatch(sql,/create policy ja_training_(?:plans|versions|plan_exercises|sessions|executions|sets)_[^\n]+ for insert to authenticated/i);
 });
 test("leitura do profissional exige vínculo e status ativo, titular mantém histórico",()=>{
   assert.match(sql,/c\.student_user_id = auth\.uid\(\)/i);

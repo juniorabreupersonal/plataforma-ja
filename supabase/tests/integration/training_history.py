@@ -84,6 +84,11 @@ def exercise(stack):
     status, _, _ = stack.api('/rest/v1/ja_training_view_preferences',outsider,'POST',pref)
     check(status in (401,403), 'terceiro não altera preferência do aluno')
 
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',
+      {'p_plan':'50000000-0000-4000-8000-000000000001',
+       'p_executions':[], 'p_session_pse':None})
+    check(status in (401,403),'RPC antiga não está exposta ao aluno autenticado')
+
     # Jornada nova: profissional cria, aprova; aluno executa; terceiros são bloqueados.
     care_id='40000000-0000-4000-8000-000000000001'
     exercises=[{'exerciseKey':'squat','variantKey':'free','sets':3,'repetitions':10,

@@ -7,6 +7,7 @@ on:
       - 'src/components/demonstracao/training-evolution.tsx'
       - 'src/app/demonstracao/evolucao/**'
       - 'tests/training/**'
+      - 'supabase/proposals/**'
       - '.github/workflows/training-comparison.yml'
 permissions:
   contents: read

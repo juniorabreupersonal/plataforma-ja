@@ -55,9 +55,8 @@ begin
     return v_existing.session_id;
   end if;
 
-  -- A RPC original mantém todas as verificações de prescrição e grava
-  -- a sessão completa numa transação. Sua exposição direta será retirada
-  -- quando todos os clientes e testes migrarem para a nova assinatura.
+  -- A RPC original mantém as verificações de prescrição e grava tudo
+  -- transacionalmente. Ela não é executável diretamente por authenticated.
   v_session := public.ja_training_record_session(p_plan,p_executions,p_session_pse);
   insert into public.ja_training_submission_keys(actor_user_id,request_id,plan_id,request_hash,session_id)
     values(v_actor,p_request_id,p_plan,v_hash,v_session);
@@ -69,4 +68,8 @@ revoke all on function public.ja_training_record_session_once(uuid,jsonb,numeric
   from public,anon,authenticated,service_role;
 grant execute on function public.ja_training_record_session_once(uuid,jsonb,numeric,uuid)
   to authenticated;
+-- Remover bypass de API: a função interna continua acessível pelo proprietário
+-- da wrapper SECURITY DEFINER, mas não diretamente pelo JWT do aluno.
+revoke execute on function public.ja_training_record_session(uuid,jsonb,numeric)
+  from public,anon,authenticated,service_role;
 commit;

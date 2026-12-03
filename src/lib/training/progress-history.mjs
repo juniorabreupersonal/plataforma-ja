@@ -2,6 +2,7 @@
 import { compareValue } from "./comparison.mjs";
 const valid = x => typeof x === "number" && Number.isFinite(x);
 const safe = v => v===null||v===undefined ? null : (typeof v==="number" ? (valid(v)?v:null) : typeof v==="string"&&v.trim()!==""&&valid(Number(v))?Number(v):null);
+/** @param {{ plans: Array<any>, versions: Array<any>, exercises: Array<any>, sessions: Array<any>, executions: Array<any>, sets: Array<any> }} input */
 export function buildExerciseHistory({plans=[],versions=[],exercises=[],sessions=[],executions=[],sets=[]}) {
  const plansById=new Map(plans.map(x=>[x.id,x]));
  const versionsById=new Map(versions.map(x=>[x.id,x]));
@@ -44,6 +45,7 @@ export function buildExerciseHistory({plans=[],versions=[],exercises=[],sessions
  }
  return result.sort((a,b)=>String(a.performedAt||"").localeCompare(String(b.performedAt||""))||a.id.localeCompare(b.id));
 }
+/** @param {Array<any>} history @param {string} comparisonKey @param {string} metric */
 export function progressSeries(history,comparisonKey,metric) {
  const allowed=new Set(["workingSets","workingRepetitions","maxLoadKg","volumeLoadKgReps","sessionPse"]);
  if(!allowed.has(metric))return [];

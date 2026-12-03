@@ -44,7 +44,7 @@
 **Faixa A — imediatamente, sem risco remoto:** revisar stack de PRs; consolidar/testar integração em branch isolada; corrigir gaps de schema, idempotência, sessões parciais, correções auditadas; desenhar UX mínima; preparar demonstrações com mídias próprias; rodar testes sintéticos.
 **Faixa B — em paralelo:** obter parecer jurídico, consulta fiscal, revisar Res. CONFEF 542/2024 e documentação, estruturar a oferta e materiais de onboarding, criar lista de espera sem dados sensíveis.
 **Faixa C — após autorização explícita:** montar Vercel + Supabase de homologação isolados, dados sintéticos; testar TLS, perfis, registros, backups e restauração; corrigir falhas; só depois planejar eventual promoção para produção.
-**Faixa D — comercial:** formalização/contrato/pagamento válidos, primeira teleconsulta, prescrição assinada, acompanhamento e controle de satisfação com poucos alunos; expansão condicionada a capacidade e qualidade.
+**Faixa D — comercial:** formalização/contrato/pagamento válidos, primeiro atendimento remoto pelo WhatsApp, com modalidade compatível com as normas profissionais, prescrição assinada, acompanhamento e controle de satisfação com poucos alunos; expansão condicionada a capacidade e qualidade.
 
 ## Ordem técnica recomendada
 1. Convergir PRs #13–#17/#23–#25 num único branch de integração SEM merge.
@@ -60,7 +60,7 @@ IA de postura autônoma, biblioteca completa de centenas de exercícios, prescri
 
 ## Critérios de aceite para recomendar início pago
 - Parecer jurídico/fiscal favorável à forma concreta de atuação; registro e obrigações profissionais atendidos.
-- Uma jornada completa **usuário -> consentimento -> triagem/teleconsulta -> plano profissional assinado -> treino -> registro -> feedback/reavaliação** concluída em ambiente seguro.
+- Uma jornada completa **usuário -> consentimento -> triagem/atendimento inicial pelo WhatsApp conforme normas aplicáveis -> plano profissional assinado -> treino -> registro -> feedback/reavaliação** concluída em ambiente seguro.
 - Perfis e permissões isolados e testados; imagens e dados pessoais protegidos; backups/restauração e logs sem exposição; contrato e pagamentos regulares.
 - Operador profissional capaz de atender manualmente as tarefas não automatizadas.
 - Teste piloto inicialmente limitado, monitorado e reversível.

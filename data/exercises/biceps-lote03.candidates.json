@@ -1,0 +1,38 @@
+{
+  "catalog": "JA-BIC-LOTE03",
+  "date": "2026-12-03",
+  "group": "biceps_flexores_cotovelo",
+  "status": "candidate_review",
+  "mediaIncluded": false,
+  "receivedImages": 2,
+  "items": [
+    {
+      "candidateId": "JA-BIC-041",
+      "sourceFilename": "41. DIRETA ALTA UNILATERAL COM ELASTICO.webp",
+      "name": "Rosca unilateral com elástico na altura do ombro",
+      "family": "rosca_resistencia_elastica",
+      "movement": "flexao_de_cotovelo",
+      "equipment": "elastico_ancorado",
+      "setup": "em_pe_braco_elevado_ombro_aproximadamente_horizontal",
+      "note": "A imagem mostra braço lateralmente estendido e aproximação da mão ao ombro/face por flexão do cotovelo; posição e linha de tração necessitam revisão.",
+      "status": "technical_review_pending",
+      "published": false,
+      "eligibleForPrescription": false,
+      "mediaPermission": "unverified"
+    },
+    {
+      "candidateId": "JA-BIC-042",
+      "sourceFilename": "42. BICEPS COM O PESO DO CORPO.webp",
+      "name": "Rosca com peso corporal em barra fixa baixa (posição inclinada)",
+      "family": "rosca_com_peso_corporal",
+      "movement": "flexao_de_cotovelo_com_deslocamento_corporal",
+      "equipment": "barra_fixa_baixa_ou_apoio_fixo",
+      "setup": "corpo_reclinado_pes_em_apoio",
+      "note": "O movimento aparente aproxima o corpo da barra pela flexão dos cotovelos. Comparar com JA-BIC-039 para evitar duplicidade da mesma família; variação de pegada/inclinação deve ser confirmada.",
+      "status": "technical_review_pending",
+      "published": false,
+      "eligibleForPrescription": false,
+      "mediaPermission": "unverified"
+    }
+  ]
+}

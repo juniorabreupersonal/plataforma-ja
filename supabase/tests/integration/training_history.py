@@ -28,6 +28,7 @@ def exercise(stack):
     stack.sql((ROOT / 'supabase/proposals/202612020001_training_history_draft.sql').read_text())
     stack.sql((ROOT / 'supabase/proposals/202612020002_training_write_rpcs_draft.sql').read_text())
     stack.sql((ROOT / 'supabase/proposals/202612030001_training_idempotency_draft.sql').read_text())
+    stack.sql((ROOT / 'supabase/proposals/202612030002_intake_consent_draft.sql').read_text())
     stack.sql("notify pgrst, 'reload schema';")
     # Os UUIDs vêm do Auth real e são convertidos/validados como UUID antes de usar SQL.
     o,p,q,s,x = map(safe_uuid,people)
@@ -88,6 +89,37 @@ def exercise(stack):
       {'p_plan':'50000000-0000-4000-8000-000000000001',
        'p_executions':[], 'p_session_pse':None})
     check(status in (401,403),'RPC antiga não está exposta ao aluno autenticado')
+
+    # Etapa 01 JA — consentimento, triagem e análise somente de participantes.
+    intake_answers={'goal':'hipertrofia','experience':'retornando','availableDays':3,
+      'sessionMinutes':60,'equipment':'academia','painOrLimitation':'nao',
+      'medicalFollowup':'nao','recentSymptoms':'nao'}
+    intake_payload={'p_care':'40000000-0000-4000-8000-000000000001',
+      'p_answers':intake_answers,'p_consent':True}
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_submit',student,'POST',{**intake_payload,'p_consent':False})
+    check(status in (400,401,403),'triagem sem consentimento deve falhar')
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_submit',professional,'POST',intake_payload)
+    check(status in (400,401,403),'profissional não envia em nome do aluno')
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_submit',outsider,'POST',intake_payload)
+    check(status in (400,401,403),'terceiro não envia triagem de outro aluno')
+    status, intake_id, _=stack.api('/rest/v1/rpc/ja_intake_submit',student,'POST',intake_payload)
+    check(status==200 and isinstance(intake_id,str),'aluno autorizado registra triagem consentida')
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_submit',student,'POST',intake_payload)
+    check(status in (400,409),'envio duplicado do mesmo formulário é rejeitado')
+    check(len(stack.rows('ja_intake_submissions',student))==1,'aluno consulta sua triagem')
+    check(len(stack.rows('ja_intake_submissions',professional))==1,'profissional vinculado consulta triagem')
+    check(stack.rows('ja_intake_submissions',outsider)==[],'terceiro não consulta triagem sensível')
+    check(stack.rows('ja_intake_submissions',other_professional)==[],'outro profissional não consulta triagem')
+    review={'p_intake':intake_id,'p_status':'additional_information_needed','p_review_note':'Synthetic: more context required'}
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_review',student,'POST',review)
+    check(status in (400,401,403),'aluno não revisa tecnicamente a própria triagem')
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_review',other_professional,'POST',review)
+    check(status in (400,401,403),'profissional sem vínculo não revisa triagem')
+    status, _, _=stack.api('/rest/v1/rpc/ja_intake_review',professional,'POST',review)
+    check(status==204,'profissional vinculado registra análise')
+    status, reviewed, _=stack.api('/rest/v1/ja_intake_submissions?select=status,review_note',student)
+    check(status==200 and len(reviewed)==1 and reviewed[0]['status']=='additional_information_needed',
+      'aluno acompanha estado da triagem no ambiente protegido')
 
     # Jornada nova: profissional cria, aprova; aluno executa; terceiros são bloqueados.
     care_id='40000000-0000-4000-8000-000000000001'

@@ -28,6 +28,7 @@ if [[ "$ready" != true ]]; then echo 'Banco descartável indisponível.' >&2; ex
   cat "$root/supabase/proposals/202612020001_training_history_draft.sql"
   cat "$root/supabase/proposals/202612020002_training_write_rpcs_draft.sql"
   cat "$root/supabase/proposals/202612030001_training_idempotency_draft.sql"
+  cat "$root/supabase/proposals/202612030002_intake_consent_draft.sql"
   cat "$root/supabase/tests/training_history_security.sql"
 } | docker exec --interactive "$id" psql --username postgres --dbname postgres --no-psqlrc --set ON_ERROR_STOP=on --quiet
 echo 'Proposta de histórico: sintaxe e testes SQL de PostgreSQL sintético aprovados.'

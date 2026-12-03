@@ -23,17 +23,23 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
  const [selection,setSelection]=useState("");
  const [metric,setMetric]=useState<Metric>("maxLoadKg");
  const [chart,setChart]=useState<"bar"|"line">("line");
+ const [chartMeasure,setChartMeasure]=useState<"absolute"|"percent">("absolute");
  const [showGraph,setShowGraph]=useState(true);
  const [showTable,setShowTable]=useState(true);
  const [showAbsolute,setShowAbsolute]=useState(true);
  const [showPercent,setShowPercent]=useState(true);
  const key=keys.includes(selection)?selection:keys[0];
  const series=useMemo(()=>key?progressSeries(rows,key,metric):[],[rows,key,metric]);
- const values=series.map(x=>x.value).filter((x):x is number=>typeof x==="number"&&Number.isFinite(x));
- const max=Math.max(...values,1);
+ const percentChart=chartMeasure==="percent"&&metrics[metric].percentage;
+ const values=series.map(x=>percentChart?x.percentageDelta:x.value).filter((x):x is number=>typeof x==="number"&&Number.isFinite(x));
+ const min=Math.min(0,...values),max=Math.max(1,...values);
+ const project=(n:number)=>150-((n-min)/(max-min))*118;
+ const baselineY=project(0);
  const label=rows.find(r=>r.comparisonKey===key);
  const canPercent=metrics[metric].percentage&&showPercent;
- const points=series.map((r,i)=>({x:series.length===1?175:35+(i*285)/(series.length-1),y:150-(r.value??0)/max*118,valid:r.value!==null}));
+ const points=series.map((r,i)=>{const value=percentChart?r.percentageDelta:r.value;return {x:series.length===1?175:35+(i*285)/(series.length-1),y:value===null?null:project(value),valid:value!==null};});
+ const lineSegments:(typeof points)[]=[];
+ for(const point of points){if(point.valid){if(lineSegments.length===0||lineSegments[lineSegments.length-1].at(-1)?.valid===false)lineSegments.push([]);lineSegments[lineSegments.length-1].push(point)}else{lineSegments.push([point])}}
  const reference=(r:TrainingHistoryRow)=>metric==="maxLoadKg"?r.targetLoadKg:metric==="workingSets"?r.targetSets:null;
  return <section className="space-y-4" aria-labelledby={`progress-${viewer}`}>
   <h3 id={`progress-${viewer}`} className="text-lg font-semibold">Comparativo de evolução</h3>
@@ -55,6 +61,11 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
        <option value="line">Linhas</option><option value="bar">Barras</option>
      </select>
     </label>
+    <label className="block text-sm">Escala do gráfico
+     <select className="mt-1 w-full rounded border border-white/30 bg-[#141414] p-2" value={metrics[metric].percentage?chartMeasure:"absolute"} onChange={e=>setChartMeasure(e.target.value as "absolute"|"percent")}>
+      <option value="absolute">Valores absolutos</option>{metrics[metric].percentage&&<option value="percent">Variação percentual</option>}
+     </select>
+    </label>
     <div className="flex flex-wrap items-center gap-3 text-sm">
      <label><input type="checkbox" checked={showGraph} onChange={e=>setShowGraph(e.target.checked)}/> Gráfico</label>
      <label><input type="checkbox" checked={showTable} onChange={e=>setShowTable(e.target.checked)}/> Tabela</label>
@@ -64,15 +75,16 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
    </div>
    <p className="text-sm">Exercício: <strong>{label?.exerciseKey}</strong> · Variação: {label?.variantKey}. Comparação apenas dentro do mesmo plano e variação.</p>
    {showGraph&&<div className="overflow-x-auto rounded-lg border border-white/20 p-3">
-    <svg viewBox="0 0 350 185" className="min-w-[280px] w-full" role="img" aria-label={`Gráfico de ${metrics[metric].title}, ${series.length} registros; dados detalhados na tabela quando exibida`}>
+    <svg viewBox="0 0 350 185" className="min-w-[280px] w-full" role="img" aria-label={`Gráfico de ${metrics[metric].title}, ${series.length} registros em ${percentChart?"percentuais":"valores absolutos"}; dados detalhados na tabela quando exibida`}>
       {[0,1,2,3].map(i=><line key={i} x1="25" x2="330" y1={35+i*37} y2={35+i*37} stroke="currentColor" opacity=".13"/>)}
-      {chart==="line"&&points.filter(p=>p.valid).length>=2&&<polyline fill="none" stroke="#0B5ED7" strokeWidth="3" points={points.map(p=>p.valid?`${p.x},${p.y}`:null).filter(Boolean).join(" ")}/>}
+      <line x1="25" x2="330" y1={baselineY} y2={baselineY} stroke="currentColor" opacity=".55" strokeDasharray="4 4"/>
+      {chart==="line"&&lineSegments.map((segment,index)=>segment.length>=2?<polyline key={index} fill="none" stroke="#0B5ED7" strokeWidth="3" points={segment.map(p=>`${p.x},${p.y}`).join(" ")}/>:null)}
       {points.map((p,i)=><g key={series[i].id}>
-        {p.valid&&(chart==="bar"?<rect x={p.x-9} y={p.y} width="18" height={150-p.y} fill="#0B5ED7"/>:<circle cx={p.x} cy={p.y} r="4" fill="#7B61C9"/>)}
+        {p.valid&&p.y!==null&&(chart==="bar"?<rect x={p.x-9} y={Math.min(p.y,baselineY)} width="18" height={Math.max(1,Math.abs(baselineY-p.y))} fill="#0B5ED7"/>:<circle cx={p.x} cy={p.y} r="4" fill="#7B61C9"/>)}
         <text x={p.x} y="173" fontSize="10" textAnchor="middle" fill="currentColor">{i+1}</text>
       </g>)}
     </svg>
-    <p className="text-xs text-slate-300">Eixo horizontal: ordem cronológica das execuções. Os valores ausentes não são tratados como zero; consulte a tabela detalhada.</p>
+    <p className="text-xs text-slate-300">Eixo horizontal: ordem cronológica das execuções. Eixo vertical: ${percentChart?"variação percentual desde a referência":"valor absoluto de "+metrics[metric].title}. Os valores ausentes não são tratados como zero; consulte a tabela detalhada.</p>
    </div>}
    {showTable&&<div className="overflow-x-auto">
     <table className="min-w-[560px] w-full text-left text-sm">
@@ -83,7 +95,7 @@ export function TrainingProgress({rows,viewer}:{rows:TrainingHistoryRow[];viewer
        <td className="p-2">{r.phase} · v{r.version}{phaseIsRecovery(r.phase)?" (recuperação planejada)":""}</td>
        {showAbsolute&&<td className="p-2">{labelNumber(r.value,metrics[metric].unit)}</td>}
        {showAbsolute&&<td className="p-2">{labelNumber(reference(r),metric==="maxLoadKg"?"kg":metric==="workingSets"?"séries":"")}</td>}
-       {canPercent&&<td className="p-2">{i===0?"Referência":r.percentageDelta===null?"Indisponível":`${r.percentageDelta>0?"+":""}${labelNumber(r.percentageDelta,"%")}`}</td>}
+       {canPercent&&<td className="p-2">{r.value===null?"Indisponível":i===0?"Referência":r.percentageDelta===null?"Indisponível":`${r.percentageDelta>0?"+":""}${labelNumber(r.percentageDelta,"%")}`}</td>}
       </tr>)}</tbody>
     </table>
    </div>}

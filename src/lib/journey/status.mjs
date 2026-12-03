@@ -5,6 +5,7 @@ const statusLabels={
  additional_information_needed:"Informações complementares solicitadas",
  reviewed:"Análise registrada pelo profissional"
 };
+/** @param {{care:any, intake?:any, plans?:any[], sessions?:any[]}} input */
 export function buildCareJourney({care,intake,plans=[],sessions=[]}){
  const linked=plans.filter(p=>p.care_relationship_id===care.id);
  const activePlans=linked.filter(p=>p.status==="active");
@@ -29,6 +30,7 @@ export function buildCareJourney({care,intake,plans=[],sessions=[]}){
    plansCount:linked.length
  };
 }
+/** @param {{care?:any[], intakes?:any[], plans?:any[], sessions?:any[]}} input */
 export function buildJourneys({care=[],intakes=[],plans=[],sessions=[]}){
  const intakeByCare=new Map(intakes.map(i=>[i.care_relationship_id,i]));
  return care.map(c=>buildCareJourney({care:c,intake:intakeByCare.get(c.id),plans,sessions}));

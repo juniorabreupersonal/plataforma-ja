@@ -9,14 +9,13 @@
 - A tabela `ja_training_submission_keys` tem RLS forçado e nenhuma permissão direta ao frontend.
 
 ## Escopo ainda inseguro para produção
-A RPC antiga `ja_training_record_session` **continua com EXECUTE para authenticated** para preservar os testes/contratos existentes. Ela ainda pode ser chamada sem uma chave idempotente. É imprescindível:
-1. Migrar os chamadores restantes (inclusive `recordTrainingSession` e demais clientes de teste) para a nova RPC.
-2. Revogar `EXECUTE` da função antiga para `authenticated` e demais papéis de API e testar negativamente com JWT.
-3. Garantir que a função antiga permaneça executável somente pela wrapper `SECURITY DEFINER` de forma auditada, ou incorporar diretamente seu corpo à função nova e eliminar a assinatura antiga.
-4. Executar testes concorrentes de mesma chave, políticas de RLS e cenários com timeout/retentativa.
-5. Projetar política de retenção de chaves e correções auditadas, considerando LGPD e preservação do histórico.
+A RPC antiga `ja_training_record_session` agora tem o privilégio de execução **revogado** para papéis de API. As operações de gravação dos testes foram migradas à nova chamada com chave e o formulário antigo retorna indisponibilidade. A função antiga permanece como detalhe interno, executada apenas pela nova wrapper privilegiada. A revogação deve ser confirmada com JWT real e revisada antes de promoção.
 
-A atualização de interface só aumenta a segurança do caminho novo; **não torna a API inteira idempotente** enquanto existir o caminho antigo.
+## Validação ainda necessária
+1. Confirmar a revogação com Auth/PostgREST de aluno autenticado e a conclusão de todas as verificações CI.
+2. Executar testes concorrentes de mesma chave e em situações de timeout/retentativa.
+3. Revisar permissão de `EXECUTE` em funções privadas, ownership das wrappers e o desenho de auditoria.
+4. Definir política de retenção das chaves e dos registros conforme LGPD.
 
 ## Proteções complementares pendentes
 - Sessão parcial e retomada com armazenamento seguro no servidor e vínculo com versão histórica.

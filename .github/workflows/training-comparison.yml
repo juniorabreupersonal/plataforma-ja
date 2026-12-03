@@ -1,0 +1,32 @@
+name: Training comparison - isolated demo
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/lib/training/**'
+      - 'src/components/demonstracao/training-evolution.tsx'
+      - 'src/app/demonstracao/evolucao/**'
+      - 'tests/training/**'
+      - '.github/workflows/training-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_URL: http://127.0.0.1:3210
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_demo_not_a_real_key
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node --test tests/training/comparison.test.mjs
+      - run: npm run lint
+      - run: npm run build

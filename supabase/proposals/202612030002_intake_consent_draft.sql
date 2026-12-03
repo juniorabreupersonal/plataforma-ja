@@ -52,16 +52,24 @@ begin
    raise exception 'Not authorized' using errcode='42501'; end if;
  if p_answers is null or jsonb_typeof(p_answers)<>'object'
    or pg_catalog.length(p_answers::text)>6000
+   or jsonb_typeof(p_answers->'goal') is distinct from 'string'
    or p_answers->>'goal' not in ('hipertrofia','estetica','condicionamento','saude_bem_estar','retorno_atividade','outro')
+   or jsonb_typeof(p_answers->'experience') is distinct from 'string'
    or p_answers->>'experience' not in ('iniciante','retornando','regular')
+   or jsonb_typeof(p_answers->'equipment') is distinct from 'string'
    or p_answers->>'equipment' not in ('academia','casa_com_equipamentos','casa_sem_equipamentos','outro')
+   or jsonb_typeof(p_answers->'painOrLimitation') is distinct from 'string'
    or p_answers->>'painOrLimitation' not in ('sim','nao','prefiro_discutir_com_profissional')
+   or jsonb_typeof(p_answers->'medicalFollowup') is distinct from 'string'
    or p_answers->>'medicalFollowup' not in ('sim','nao','nao_sei','prefiro_discutir_com_profissional')
+   or jsonb_typeof(p_answers->'recentSymptoms') is distinct from 'string'
    or p_answers->>'recentSymptoms' not in ('sim','nao','prefiro_discutir_com_profissional')
    or jsonb_typeof(p_answers->'availableDays') is distinct from 'number'
    or jsonb_typeof(p_answers->'sessionMinutes') is distinct from 'number'
-   or (p_answers->>'availableDays')::integer not between 1 and 7
-   or (p_answers->>'sessionMinutes')::integer not between 15 and 180
+   or (p_answers->>'availableDays')::numeric <> trunc((p_answers->>'availableDays')::numeric)
+   or (p_answers->>'availableDays')::numeric not between 1 and 7
+   or (p_answers->>'sessionMinutes')::numeric <> trunc((p_answers->>'sessionMinutes')::numeric)
+   or (p_answers->>'sessionMinutes')::numeric not between 15 and 180
    or (p_answers ? 'additionalContext' and (
       jsonb_typeof(p_answers->'additionalContext')<>'string'
       or char_length(p_answers->>'additionalContext')>500))

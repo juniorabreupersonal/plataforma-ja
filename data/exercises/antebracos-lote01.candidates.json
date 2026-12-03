@@ -1,0 +1,124 @@
+{
+  "catalog": "JA-BIB-ANT-001",
+  "date": "2026-12-03",
+  "status": "candidate_review",
+  "count": 5,
+  "category": "Antebraço",
+  "items": [
+    {
+      "candidateId": "JA-ANT-001",
+      "slug": "rosca-punho-barra",
+      "name": "Rosca de punho com barra",
+      "region": "antebraco",
+      "movementCategory": "flexao_punho",
+      "equipment": "Barra reta e banco",
+      "observedMovement": "Antebraços apoiados sobre coxas/banco; movimento no punho com barra",
+      "sourceFilename": "1. ROSCA PUNHO COM BARRA.webp",
+      "technicalStatus": "revisao_profissional_pendente",
+      "publicationStatus": "not_published",
+      "eligibleForPrescription": false,
+      "imageUsagePermission": "not_verified",
+      "mediaAssetUrl": null,
+      "studentInstructions": null,
+      "professionalNotes": null,
+      "cautions": null,
+      "reviewFlags": [
+        "confirmar_pegada_e_amplitude",
+        "avaliar_execucao_e_variacao",
+        "evitar_inferir_ativacao_isolada"
+      ]
+    },
+    {
+      "candidateId": "JA-ANT-002",
+      "slug": "rosca-punho-pe-barra",
+      "name": "Rosca de punho em pé com barra",
+      "region": "antebraco",
+      "movementCategory": "flexao_punho",
+      "equipment": "Barra reta",
+      "observedMovement": "Barra posicionada atrás do corpo; movimento curto dos punhos, direção exata a confirmar",
+      "sourceFilename": "2. ROSCA PUNHO EM PÉ COM BARRA.webp",
+      "technicalStatus": "revisao_profissional_pendente",
+      "publicationStatus": "not_published",
+      "eligibleForPrescription": false,
+      "imageUsagePermission": "not_verified",
+      "mediaAssetUrl": null,
+      "studentInstructions": null,
+      "professionalNotes": null,
+      "cautions": null,
+      "reviewFlags": [
+        "confirmar_pegada_e_amplitude",
+        "avaliar_execucao_e_variacao",
+        "evitar_inferir_ativacao_isolada"
+      ]
+    },
+    {
+      "candidateId": "JA-ANT-003",
+      "slug": "rosca-punho-halter",
+      "name": "Rosca de punho com halter",
+      "region": "antebraco",
+      "movementCategory": "flexao_punho",
+      "equipment": "Halter e banco",
+      "observedMovement": "Antebraço apoiado sobre a coxa; movimento de punho com halter",
+      "sourceFilename": "3. ROSCA PUNHO COM HALTER.webp",
+      "technicalStatus": "revisao_profissional_pendente",
+      "publicationStatus": "not_published",
+      "eligibleForPrescription": false,
+      "imageUsagePermission": "not_verified",
+      "mediaAssetUrl": null,
+      "studentInstructions": null,
+      "professionalNotes": null,
+      "cautions": null,
+      "reviewFlags": [
+        "confirmar_pegada_e_amplitude",
+        "avaliar_execucao_e_variacao",
+        "evitar_inferir_ativacao_isolada"
+      ]
+    },
+    {
+      "candidateId": "JA-ANT-004",
+      "slug": "rosca-punho-inversa-barra-w",
+      "name": "Rosca de punho inversa com barra W",
+      "region": "antebraco",
+      "movementCategory": "extensao_punho",
+      "equipment": "Barra W e banco",
+      "observedMovement": "Antebraços apoiados; extensão de punho com barra W, pegada pronada provável",
+      "sourceFilename": "4. ROSCA PUNHO INVERSA COM BARRA W.webp",
+      "technicalStatus": "revisao_profissional_pendente",
+      "publicationStatus": "not_published",
+      "eligibleForPrescription": false,
+      "imageUsagePermission": "not_verified",
+      "mediaAssetUrl": null,
+      "studentInstructions": null,
+      "professionalNotes": null,
+      "cautions": null,
+      "reviewFlags": [
+        "confirmar_pegada_e_amplitude",
+        "avaliar_execucao_e_variacao",
+        "evitar_inferir_ativacao_isolada"
+      ]
+    },
+    {
+      "candidateId": "JA-ANT-005",
+      "slug": "rosca-punho-inversa-halter",
+      "name": "Rosca de punho inversa com halter",
+      "region": "antebraco",
+      "movementCategory": "extensao_punho",
+      "equipment": "Halter e banco",
+      "observedMovement": "Antebraço apoiado; extensão de punho com halter, pegada pronada provável",
+      "sourceFilename": "5. ROSCA PUNHO INVERSA COM HALTER.webp",
+      "technicalStatus": "revisao_profissional_pendente",
+      "publicationStatus": "not_published",
+      "eligibleForPrescription": false,
+      "imageUsagePermission": "not_verified",
+      "mediaAssetUrl": null,
+      "studentInstructions": null,
+      "professionalNotes": null,
+      "cautions": null,
+      "reviewFlags": [
+        "confirmar_pegada_e_amplitude",
+        "avaliar_execucao_e_variacao",
+        "evitar_inferir_ativacao_isolada"
+      ]
+    }
+  ]
+}

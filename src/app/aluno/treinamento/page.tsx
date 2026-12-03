@@ -9,7 +9,6 @@ type Version={id:string;plan_id:string;version_number:number;status:string;phase
 type Exercise={id:string;plan_version_id:string;exercise_key:string;variant_key:string;target_sets:number;target_repetitions:number;target_load_kg:number|null};
 type Session={id:string;plan_id:string;performed_at:string|null;status:string;session_pse:number|null};
 
-export const dynamic="force-dynamic";
 export default async function StudentTrainingPage() {
   const {client,permissions}=await requirePanel("student");
   if(!trainingFeatureEnabled) return <PanelShell title="Treinamento JA — Aluno" permissions={permissions}>

@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { recordFullTrainingSession } from "@/app/treinamento/actions";
+import { validateTrainingPayload } from "@/lib/training/session-payload.mjs";
 
 type PrescribedExercise = {
   id:string;
@@ -28,6 +29,7 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
  })));
  const [pse,setPse]=useState("");
  const [submitted,setSubmitted]=useState(false);
+ const [localError,setLocalError]=useState("");
  const selected=rows.filter(e=>e.selected);
  const payload=useMemo(()=>JSON.stringify({
    planId,sessionPse:optionalNumber(pse),
@@ -43,7 +45,7 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
  function updateSet(exerciseId:string,key:number,prop:keyof Omit<DraftSet,"key">,value:string){
    setRows(prev=>prev.map(e=>e.id!==exerciseId?e:{...e,sets:e.sets.map(s=>s.key!==key?s:{...s,[prop]:value})}));
  }
- return <form action={action} onSubmit={()=>setSubmitted(true)} className="mt-4 space-y-4">
+ return <form action={action} onSubmit={event=>{const check=validateTrainingPayload(JSON.parse(payload));if(!check.ok){event.preventDefault();setLocalError(check.error??"Revise o treino antes de enviar.");return;}setLocalError("");setSubmitted(true);}} className="mt-4 space-y-4">
    <p className="text-sm text-slate-300">Escolha os exercícios realizados e registre todas as séries. Apenas um envio cria uma sessão concluída; este formulário não salva rascunhos.</p>
    <input type="hidden" name="session" value={payload}/>
    {rows.map(ex=><section key={ex.id} className="rounded-lg border border-white/20 p-3">
@@ -88,6 +90,7 @@ export function FullSessionForm({planId,exercises}:{planId:string;exercises:Pres
    <button disabled={pending||submitted||selected.length===0} type="submit" className="rounded-lg bg-[#0B5ED7] px-4 py-3 font-medium disabled:opacity-40">
      {pending?"Registrando sessão…":submitted?"Envio solicitado — confira o histórico":"Finalizar e registrar sessão"}
    </button>
+   {localError&&<p role="alert" className="text-sm">{localError}</p>}
    <p role="status" className="text-sm">{state.message}</p>
    {submitted&&<p className="text-xs text-slate-300">Para evitar sessões duplicadas, o formulário foi bloqueado após o envio, mesmo que a resposta falhe. Confira o histórico antes de tentar novamente.</p>}
  </form>;

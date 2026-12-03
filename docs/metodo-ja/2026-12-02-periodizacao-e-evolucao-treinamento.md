@@ -36,6 +36,18 @@ Modelos são opções, não ranking. Não atribuir superioridade universal a um 
 - Aluno vê apenas seus dados; profissional apenas de aluno com vínculo e autorização válidos. Preferências independentes afetam apresentação, não autorização, retenção nem compartilhamento.
 - Acessibilidade: além das cores, usar etiquetas, texto, tabela navegável por teclado e descrições legíveis.
 
+
+### Modos de representação comparativa — complemento aprovado pelo proprietário
+- **Tipos de gráfico selecionáveis:** linhas (tendência temporal), colunas/barras (comparação entre sessões e períodos) e combinações adequadas entre séries de dados; incluir comparação visual **prescrito × realizado** e metas/faixas da periodização quando disponíveis. Outros tipos somente quando forem adequados à natureza e escala das variáveis.
+- **Valores absolutos detalhados:** valor observado, unidade, data/período, exercício e variante, séries/repetições, fonte do registro, meta/prescrição vigente e diferença absoluta. Permitir tabela detalhada com totais e agregações explicadas.
+- **Valores percentuais:** variação entre dois registros ou períodos, e percentual de cumprimento de uma meta quando matematicamente válido e metodologicamente interpretável. Exibir fórmula/base de comparação; não calcular percentual com denominador zero, ausente ou inadequado. Não substituir dados absolutos pelos percentuais.
+- **Combinação e alternância:** aluno e profissional escolhem por conta própria **tabela, gráfico de linhas, gráfico de barras/colunas, valores absolutos, percentuais ou uma combinação**, com controles independentes de exibir/ocultar e preferências persistentes por usuário/painel. O estado de exibição não afeta permissões nem dados armazenados.
+- **Interpretação contextual:** títulos, legendas e alertas distinguem “aumento”, “redução”, “estabilidade”, “não comparável” e “sem dados suficientes”. Só apresentar “melhora”, “piora”, “evolução” ou “regressão” quando existir critério de avaliação definido e validado para aquela variável e fase, sem inferir ganhos de força/hipertrofia ou qualidade do treinamento a partir de mudanças isoladas.
+- **Periodização:** sobrepor, quando houver, metas e faixas programadas para microciclos, deloads e mudanças de foco; uma redução prevista na fase de recuperação não é mostrada como regressão.
+- **Escalas:** RIR, RPE e PSE têm direção de interpretação dependente do contexto; não converter pontuação bruta em “percentual de evolução” ou desempenho de forma automática. Comparar apenas registros com escalas e pontos de coleta compatíveis.
+- **Acessibilidade:** tabelas fornecem alternativa textual aos gráficos, unidades e períodos devem estar explícitos, e cores não podem ser o único recurso para expressar diferenças.
+- **Exemplos de teste:** 20 kg → 25 kg = +5 kg e +25% de carga utilizada (não “+25% de força”); 25 kg → 20 kg = −5 kg e −20% de carga, podendo ser decisão planejada; sem referência anterior, indicar variação percentual indisponível.
+
 ## Motor de automação — operação em dois níveis
 **Determinístico**: após escolha de template e parâmetros **definidos pelo profissional**, gerar proposta de calendário, distribuição semanal, metas e faixas por microciclo; calcular resumos e gráficos; emitir alertas de discrepâncias e dados ausentes. Cálculos rastreáveis, versionados e testados.
 **Assistivo por IA (futuro)**: sumarizar tendências, alertar para limites de comparação e sugerir revisões justificadas, sempre sujeito à validação profissional. Não diagnosticar, não predizer hipertrofia/força com certeza, não modificar automaticamente prescrição publicada.

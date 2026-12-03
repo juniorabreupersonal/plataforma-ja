@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requirePanel } from "@/lib/panels/server";
 import { trainingFeatureEnabled } from "@/lib/training/feature";
+import { loadAuthorizedTrainingProgress } from "@/lib/training/read-progress";
+import { TrainingProgress } from "@/components/treinamento/progress-chart";
 import { PanelShell, PanelCard } from "@/components/paineis/shell";
 import { CreateDraftForm, ApproveDraftForm } from "@/components/treinamento/forms";
 
@@ -17,6 +19,7 @@ async function ProfessionalTrainingPageContent() {
     client.from("care_relationships").select("id,student_user_id,status").eq("professional_user_id",userId).eq("status","active").limit(50),
     client.from("ja_training_plans").select("id,care_relationship_id,title,status,created_at").limit(50)
   ]);
+  const progress=await loadAuthorizedTrainingProgress(client);
   const care=(!careResult.error&&Array.isArray(careResult.data)?careResult.data:[]) as Care[];
   const plans=(!planResult.error&&Array.isArray(planResult.data)?planResult.data:[]) as Plan[];
   return <PanelShell title="Treinamento JA — Profissional" permissions={permissions}>
@@ -28,6 +31,9 @@ async function ProfessionalTrainingPageContent() {
         <CreateDraftForm careId={item.id}/>
       </section>)}
       {care.length===0&&<p className="mt-4 text-sm">Nenhum vínculo ativo disponível para prescrição.</p>}
+    </PanelCard>
+    <PanelCard title="Evolução dos alunos vinculados">
+      {progress.error?<p role="alert">{progress.error}</p>:<TrainingProgress rows={progress.rows} viewer="professional"/>}
     </PanelCard>
     <PanelCard title="Planos criados">
       {plans.map(plan=><section key={plan.id} className="mt-3 rounded-lg border border-white/20 p-4">

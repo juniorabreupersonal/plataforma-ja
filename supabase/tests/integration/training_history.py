@@ -128,11 +128,47 @@ def exercise(stack):
     check(status in (400,403,409),'PSE inválida é rejeitada')
     check(len(stack.rows('ja_training_sessions',student))==total_before,'registro inválido não cria sessão')
 
+    # Diário completo: dois exercícios, três séries, uma sessão transacional.
+    multi_draft={**draft,'p_title':'Diario multi-exercicio','p_exercises':[
+      {'exerciseKey':'row','variantKey':'cable','sets':2,'repetitions':8,'loadKg':30,'restSeconds':90},
+      {'exerciseKey':'curl','variantKey':'dumbbell','sets':1,'repetitions':12,'loadKg':10,'restSeconds':60}]}
+    status, multi_plan, _=stack.api('/rest/v1/rpc/ja_training_create_plan',professional,'POST',multi_draft)
+    check(status==200 and isinstance(multi_plan,str),'profissional cria plano com dois exercícios')
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_approve_plan',professional,'POST',{'p_plan':multi_plan})
+    check(status==204,'profissional aprova plano de dois exercícios')
+    status, versions, _=stack.api('/rest/v1/ja_training_plan_versions?plan_id=eq.'+multi_plan+'&select=id',student)
+    check(status==200 and len(versions)==1,'versão única aprovada de plano composto')
+    status, parts, _=stack.api('/rest/v1/ja_training_plan_exercises?plan_version_id=eq.'+versions[0]['id']+'&select=id,exercise_order',student)
+    check(status==200 and len(parts)==2,'dois exercícios visíveis via RLS')
+    parts.sort(key=lambda ex:ex['exercise_order'])
+    composite={'p_plan':multi_plan,'p_session_pse':8,'p_executions':[
+      {'exerciseId':parts[0]['id'],'sets':[
+        {'kind':'warmup','repetitions':12,'loadKg':15,'restSeconds':60},
+        {'kind':'working','repetitions':8,'loadKg':30,'restSeconds':90,'rir':2,'rpe':8}]},
+      {'exerciseId':parts[1]['id'],'sets':[
+        {'kind':'working','repetitions':12,'loadKg':10,'restSeconds':60,'rir':2,'rpe':7}]}]}
+    status, recorded, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',composite)
+    check(status==200 and isinstance(recorded,str),'aluno grava sessão composta em uma operação')
+    status, executions, _=stack.api('/rest/v1/ja_training_executions?session_id=eq.'+recorded+'&select=id,performed_order',student)
+    check(status==200 and len(executions)==2,'sessão contém dois exercícios')
+    status, sets, _=stack.api('/rest/v1/ja_training_sets?select=execution_id,kind,repetitions,load_kg',student)
+    composite_ids={row['id'] for row in executions}
+    matching=[x for x in sets if x['execution_id'] in composite_ids]
+    check(status==200 and len(matching)==3,'sessão preserva três séries e aquecimento')
+    before_count=len(stack.rows('ja_training_sessions',student))
+    invalid={**composite,'p_executions':[
+      composite['p_executions'][0],
+      {'exerciseId':parts[1]['id'],'sets':[{'kind':'working','repetitions':-1,'loadKg':10}]}]}
+    status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',invalid)
+    check(status in (400,403,409),'falha na segunda execução é rejeitada')
+    check(len(stack.rows('ja_training_sessions',student))==before_count,
+          'falha no fim da sessão não grava exercícios anteriores parcialmente')
+
     stack.sql("""update public.care_relationships
       set status='ended',ended_at=now(),end_reason='Synthetic completed'
       where id='40000000-0000-4000-8000-000000000001';""")
     check(stack.rows('ja_training_plans',professional) == [],'profissional perde acesso após encerramento')
-    check(len(stack.rows('ja_training_plans',student)) == 2,'aluno mantém histórico após encerramento')
+    check(len(stack.rows('ja_training_plans',student)) == 3,'aluno mantém histórico após encerramento')
     status, _, _=stack.api('/rest/v1/rpc/ja_training_record_session',student,'POST',entry)
     check(status in (401,403),'vínculo encerrado impede novas execuções')
 

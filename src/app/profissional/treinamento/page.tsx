@@ -7,7 +7,6 @@ import { CreateDraftForm, ApproveDraftForm } from "@/components/treinamento/form
 type Care = {id:string;student_user_id:string;status:string};
 type Plan = {id:string;care_relationship_id:string;title:string;status:string;created_at:string};
 
-export const dynamic="force-dynamic";
 export default async function ProfessionalTrainingPage() {
   const {client,userId,permissions}=await requirePanel("professional");
   if(!trainingFeatureEnabled) return <PanelShell title="Treinamento JA — Profissional" permissions={permissions}>

@@ -1,0 +1,371 @@
+{
+  "catalog": "JA-BIC-LOTE02",
+  "sourceImages": 19,
+  "sequenceRange": "22-40",
+  "items": [
+    {
+      "candidateId": "JA-BIC-022",
+      "sourceSequence": 22,
+      "name": "Scott com barra W",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "barra_w",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-023",
+      "sourceSequence": 23,
+      "name": "Scott com halteres",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "halteres",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-024",
+      "sourceSequence": 24,
+      "name": "Scott unilateral com halter",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "halter",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_unilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-025",
+      "sourceSequence": 25,
+      "name": "Rosca inversa na polia com barra",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_barra",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_pegada_pronada",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-026",
+      "sourceSequence": 26,
+      "name": "Rosca direta na polia dupla alta",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_dupla_alta",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_com_ombros_abduzidos",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-027",
+      "sourceSequence": 27,
+      "name": "Rosca unilateral na polia alta",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_alta",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_unilateral_ombro_abduzido",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-028",
+      "sourceSequence": 28,
+      "name": "Rosca martelo com corda na polia baixa",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_baixa_corda",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_pegada_neutra",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-029",
+      "sourceSequence": 29,
+      "name": "Rosca direta na polia com barra",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_baixa_barra",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-030",
+      "sourceSequence": 30,
+      "name": "Rosca unilateral na polia baixa",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_baixa_unilateral",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_unilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-031",
+      "sourceSequence": 31,
+      "name": "Rosca martelo com corda na polia alta",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_alta_corda",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_pegada_neutra",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-032",
+      "sourceSequence": 32,
+      "name": "Rosca Scott com corda",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_corda",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-033",
+      "sourceSequence": 33,
+      "name": "Rosca Scott com barra na polia",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_barra",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-034",
+      "sourceSequence": 34,
+      "name": "Rosca Scott unilateral na polia",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "polia_unilateral",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_unilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-035",
+      "sourceSequence": 35,
+      "name": "Rosca Scott na máquina",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "maquina",
+      "setup": "scott",
+      "movement": "flexao_cotovelo_bilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-036",
+      "sourceSequence": 36,
+      "name": "Rosca direta em suspensão (TRX)",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "suspensao",
+      "setup": "corpo_inclinado",
+      "movement": "flexao_cotovelo_corpo_livre",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-037",
+      "sourceSequence": 37,
+      "name": "Rosca alternada em pé com elástico",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "elastico",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_alternada",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-038",
+      "sourceSequence": 38,
+      "name": "Rosca concentrada com elástico",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "elastico",
+      "setup": "sentado",
+      "movement": "flexao_cotovelo_unilateral",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-039",
+      "sourceSequence": 39,
+      "name": "Rosca de bíceps com corpo reclinado em barra fixa baixa",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "barra_fixa_baixa",
+      "setup": "corpo_reclinado",
+      "movement": "flexao_cotovelo_corpo_livre",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    },
+    {
+      "candidateId": "JA-BIC-040",
+      "sourceSequence": 40,
+      "name": "Rosca martelo com elástico",
+      "group": "biceps_flexores_cotovelo",
+      "equipment": "elastico",
+      "setup": "em_pe",
+      "movement": "flexao_cotovelo_pegada_neutra",
+      "sourceImageReferenceOnly": true,
+      "technicalStatus": "review_required",
+      "published": false,
+      "eligibleForPrescription": false,
+      "reviewNotes": [
+        "confirmar_pegada_e_trajetoria",
+        "identificar_exercicio_base_e_variacao",
+        "validar_instrucoes_e_precaucoes",
+        "confirmar_direitos_de_uso_da_midia"
+      ]
+    }
+  ],
+  "status": "draft_preliminary",
+  "mediaIncluded": false,
+  "reviewed": false
+}

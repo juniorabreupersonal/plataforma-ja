@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { requirePanel } from "@/lib/panels/server";
 import { trainingFeatureEnabled } from "@/lib/training/feature";
@@ -9,7 +10,7 @@ type Version={id:string;plan_id:string;version_number:number;status:string;phase
 type Exercise={id:string;plan_version_id:string;exercise_key:string;variant_key:string;target_sets:number;target_repetitions:number;target_load_kg:number|null};
 type Session={id:string;plan_id:string;performed_at:string|null;status:string;session_pse:number|null};
 
-export default async function StudentTrainingPage() {
+async function StudentTrainingPageContent() {
   const {client,permissions}=await requirePanel("student");
   if(!trainingFeatureEnabled) return <PanelShell title="Treinamento JA — Aluno" permissions={permissions}>
     <PanelCard title="Módulo em preparação"><p>O registro de treinamento não está liberado neste ambiente. Não envie dados reais.</p><Link href="/aluno" className="mt-3 inline-block underline">Voltar ao painel</Link></PanelCard>
@@ -51,4 +52,8 @@ export default async function StudentTrainingPage() {
       <p className="mt-3 text-xs">Os valores completos por série e os gráficos serão integrados em uma próxima entrega, após validação do fluxo de múltiplas séries.</p>
     </PanelCard>
   </PanelShell>;
+}
+
+export default function Page() {
+  return <Suspense fallback={<p>Verificando autorização e carregando treinamento…</p>}><StudentTrainingPageContent /></Suspense>;
 }

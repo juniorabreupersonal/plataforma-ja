@@ -78,9 +78,9 @@ export function TrainingEvolutionPreview() {
             <text x={x} y="175" fill="#FFFFFF" fontSize="11" textAnchor="middle">{sessions[i].week}</text>
           </g>;
         })}
-        {prescribed && <line x1="30" x2="350" y1={155-25/max*110} y2={155-25/max*110} stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="6 4"/>}
+        {prescribed && <line x1="30" x2="350" y1={155-values[0]/max*110} y2={155-25/max*110} stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="6 4"/>}
       </svg>
-      {prescribed && <p className="text-xs text-slate-300">Linha tracejada: referência ilustrativa fixa de 25 {definitions[metric].unit}; não representa uma prescrição real.</p>}
+      {prescribed && <p className="text-xs text-slate-300">Linha tracejada: referência ilustrativa do primeiro registro: {values[0]} {definitions[metric].unit}; não representa uma prescrição real.</p>}
     </div>}
     {showTable && <div className="mt-6 overflow-x-auto">
       <table className="w-full text-left text-sm"><caption className="mb-3 text-left font-semibold">Comparativo por semana — {definitions[metric].label}</caption>

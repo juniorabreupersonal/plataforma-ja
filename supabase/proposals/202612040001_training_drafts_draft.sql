@@ -105,13 +105,17 @@ begin
     where id=p_plan and status='active';
   if v_care is null or not ja_private.training_care_write_allowed(v_care,'student') then
     raise exception 'Not authorized' using errcode='42501'; end if;
-  perform 1 from public.ja_training_plan_versions
-    where id=p_plan_version and plan_id=p_plan and status='approved' for share;
-  if not found then raise exception 'Not an approved prescription version' using errcode='23514'; end if;
+  -- Preserve an older authorized prescription when a plan was revised:
+  -- new drafts require approved, existing drafts may retain superseded.
+  -- This read is rechecked under the advisory lock below.
   -- Prevent first-write race for this draft id.
   perform pg_advisory_xact_lock(hashtextextended('JA_DRAFT:'||p_draft::text,0));
   select * into v_draft from public.ja_training_session_drafts where id=p_draft for update;
-  if found then
+  perform 1 from public.ja_training_plan_versions
+    where id=p_plan_version and plan_id=p_plan
+      and (status='approved' or (v_draft.id is not null and status='superseded')) for share;
+  if not found then raise exception 'Not an approved or retained prescription version' using errcode='23514'; end if;
+  if v_draft.id is not null then
     if v_draft.student_user_id<>v_actor or v_draft.plan_id<>p_plan
        or v_draft.plan_version_id<>p_plan_version then
       raise exception 'Draft identity mismatch' using errcode='42501'; end if;

@@ -20,6 +20,10 @@ def rpc(stack, actor, name, args):
     return stack.api('/rest/v1/rpc/' + name, actor, 'POST', args)
 
 
+def denied(status, data):
+    return status in (401, 403) or (status == 400 and isinstance(data, dict) and data.get('code') == '42501')
+
+
 def exercise(stack):
     owner = stack.signup('draft-owner')
     professional = stack.signup('draft-professional')
@@ -70,15 +74,15 @@ def exercise(stack):
         'p_expected_revision': 0, 'p_executions': []
     }
     for actor in (owner, professional, other_professional, outsider):
-        status, _, _ = rpc(stack, actor, 'ja_training_save_draft', payload)
-        check(status in (400, 401, 403), 'JWT não autorizado não salva treino de outro aluno (HTTP '+str(status)+')')
+        status, data, _ = rpc(stack, actor, 'ja_training_save_draft', payload)
+        check(denied(status, data), 'JWT não autorizado não salva treino de outro aluno (HTTP '+str(status)+', code '+str(data.get('code') if isinstance(data, dict) else None)+')')
     status, saved, _ = rpc(stack, student, 'ja_training_save_draft', payload)
     check(status == 200 and saved['revision'] == 1 and saved['executions'] == [],
           'aluno autenticado cria rascunho vazio por RPC')
 
     for actor in (owner, professional, other_professional, outsider):
-        status, _, _ = rpc(stack, actor, 'ja_training_get_draft', {'p_draft': DRAFT})
-        check(status in (401, 403), 'JWT não autorizado não recupera rascunho alheio')
+        status, data, _ = rpc(stack, actor, 'ja_training_get_draft', {'p_draft': DRAFT})
+        check(denied(status, data), 'JWT não autorizado não recupera rascunho alheio')
 
     partial = [{
         'exerciseId': EXERCISE,

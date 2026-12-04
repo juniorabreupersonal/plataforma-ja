@@ -40,3 +40,7 @@ test('optional early-ending note is length constrained',()=>{
   assert.equal(x.value.reason,'Tempo insuficiente');
   assert.equal(prepareTrainingClosure({draft,completion:{...completion,reason:'x'.repeat(501)},intent:'ended_early',expectedRevision:3}).reason,'invalid_reason');
 });
+
+test('idempotent submission requires a valid request UUID',()=>{
+  assert.equal(prepareTrainingClosure({draft,completion:{...completion,requestId:'bad'},intent:'finished',expectedRevision:3}).reason,'invalid_submission_identity');
+});

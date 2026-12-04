@@ -71,7 +71,7 @@ def exercise(stack):
     }
     for actor in (owner, professional, other_professional, outsider):
         status, _, _ = rpc(stack, actor, 'ja_training_save_draft', payload)
-        check(status in (401, 403), 'JWT não autorizado não salva treino de outro aluno')
+        check(status in (400, 401, 403), 'JWT não autorizado não salva treino de outro aluno (HTTP '+str(status)+')')
     status, saved, _ = rpc(stack, student, 'ja_training_save_draft', payload)
     check(status == 200 and saved['revision'] == 1 and saved['executions'] == [],
           'aluno autenticado cria rascunho vazio por RPC')

@@ -15,6 +15,25 @@ def submit_session(stack, actor, payload):
     return stack.api('/rest/v1/rpc/ja_training_record_session_once', actor, 'POST',
       {**payload, 'p_request_id':str(uuid.uuid4())})
 
+def journey_snapshot(stack, actor, care_id):
+    """Obtém somente os resumos via JWT/RLS do titular, sem service role."""
+    status, care, _=stack.api('/rest/v1/care_relationships?select=id,status&' +
+      'id=eq.' + care_id, actor)
+    check(status==200 and isinstance(care,list),'leitura de vínculo via JWT')
+    status, intake, _=stack.api('/rest/v1/ja_intake_submissions?select=care_relationship_id,status&' +
+      'care_relationship_id=eq.' + care_id,actor)
+    check(status==200 and isinstance(intake,list),'leitura de estado de triagem via JWT')
+    status, plans, _=stack.api('/rest/v1/ja_training_plans?select=id,care_relationship_id,status&' +
+      'care_relationship_id=eq.' + care_id,actor)
+    check(status==200 and isinstance(plans,list),'leitura de prescrição via JWT')
+    plan_ids={p['id'] for p in plans}
+    status, sessions, _=stack.api('/rest/v1/ja_training_sessions?select=id,plan_id,status',actor)
+    check(status==200 and isinstance(sessions,list),'leitura de execuções via JWT')
+    return {
+      'care':care,'triage':intake,'plans':plans,
+      'completed':len([x for x in sessions if x['plan_id'] in plan_ids and x['status']=='completed'])
+    }
+
 def exercise(stack):
     owner = stack.signup('training-owner')
     professional = stack.signup('training-professional')
@@ -90,6 +109,20 @@ def exercise(stack):
        'p_executions':[], 'p_session_pse':None})
     check(status in (401,403),'RPC antiga não está exposta ao aluno autenticado')
 
+    # Marco 1: vínculo ativo e prescrição sintética pré-existente sem triagem.
+    # O histórico legado NÃO é uma autorização para prescrever sem avaliação.
+    care_id='40000000-0000-4000-8000-000000000001'
+    initial=journey_snapshot(stack,student,care_id)
+    check(len(initial['care'])==1 and initial['care'][0]['status']=='active',
+      'marco 1: aluno autenticado vê vínculo ativo')
+    check(initial['triage']==[],'marco 1: nenhuma triagem consta como realizada')
+    check(len(initial['plans'])==1 and initial['completed']==1,
+      'marco 1: histórico legado visível sem fingir que a triagem foi feita')
+    outsider_journey=journey_snapshot(stack,outsider,care_id)
+    check(outsider_journey['care']==[] and outsider_journey['triage']==[]
+      and outsider_journey['plans']==[] and outsider_journey['completed']==0,
+      'marco 1: terceiro não obtém status de vínculo nem histórico alheio')
+
     # Etapa 01 JA — consentimento, triagem e análise somente de participantes.
     intake_answers={'goal':'hipertrofia','experience':'retornando','availableDays':3,
       'sessionMinutes':60,'equipment':'academia','painOrLimitation':'nao',
@@ -121,6 +154,17 @@ def exercise(stack):
     check(status==200 and len(reviewed)==1 and reviewed[0]['status']=='additional_information_needed',
       'aluno acompanha estado da triagem no ambiente protegido')
 
+    # Marco 2: situação da triagem revisada, sem inferir aptidão clínica.
+    reviewed_status=journey_snapshot(stack,student,care_id)
+    check(len(reviewed_status['triage'])==1 and
+      reviewed_status['triage'][0]['status']=='additional_information_needed',
+      'marco 2: solicitação de informações complementares permanece pendente')
+    reviewed_professional=journey_snapshot(stack,professional,care_id)
+    check(len(reviewed_professional['triage'])==1,
+      'marco 2: profissional vinculado consulta apenas estado da triagem')
+    check(journey_snapshot(stack,other_professional,care_id)['triage']==[],
+      'marco 2: profissional sem vínculo não descobre estado sensível')
+
     # Jornada nova: profissional cria, aprova; aluno executa; terceiros são bloqueados.
     care_id='40000000-0000-4000-8000-000000000001'
     exercises=[{'exerciseKey':'squat','variantKey':'free','sets':3,'repetitions':10,
@@ -142,6 +186,10 @@ def exercise(stack):
     check(status==204,'profissional aprova plano com versão auditada')
     status, _, _=stack.api('/rest/v1/rpc/ja_training_approve_plan',professional,'POST',approve)
     check(status in (400,403,409),'aprovação duplicada é rejeitada')
+    # Marco 3: após aprovação explícita, o plano torna-se ativo.
+    prescribed=journey_snapshot(stack,student,care_id)
+    check(len([p for p in prescribed['plans'] if p['status']=='active'])==1,
+      'marco 3: prescrição ativa somente após aprovação profissional')
     status, current, _=stack.api('/rest/v1/ja_training_plan_exercises?select=id,plan_version_id',student)
     check(status==200 and len(current)==2,'aluno vê exercício prescrito novo e anterior')
     new_id=next(row['id'] for row in current if row['id']!='70000000-0000-4000-8000-000000000001')
@@ -155,6 +203,12 @@ def exercise(stack):
     status, session_id, _=submit_session(stack,student,entry)
     check(status==200 and isinstance(session_id,str) and bool(uuid.UUID(session_id)),
           'aluno registra sessão com séries e PSE')
+    # Marco 4: uma sessão concluída atualiza o resumo da jornada.
+    after_training=journey_snapshot(stack,student,care_id)
+    check(after_training['completed']==initial['completed']+1,
+      'marco 4: treino concluído aparece no histórico autorizado')
+    check(journey_snapshot(stack,outsider,care_id)['completed']==0,
+      'marco 4: terceiro não obtém indicador de treino concluído')
     status, row, _=stack.api('/rest/v1/ja_training_sets?select=repetitions,load_kg',student)
     check(status==200 and len(row)==2 and any(float(x['load_kg'])==25 for x in row),
           'séries reais ficam visíveis exclusivamente ao aluno/profissional')
@@ -226,6 +280,15 @@ def exercise(stack):
     stack.sql("""update public.care_relationships
       set status='ended',ended_at=now(),end_reason='Synthetic completed'
       where id='40000000-0000-4000-8000-000000000001';""")
+    # Marco 5: encerramento do vínculo revoga leitura do profissional, mas
+    # mantém para o aluno o histórico permitido em sua própria conta.
+    after_close=journey_snapshot(stack,professional,care_id)
+    check(after_close['care']==[] and after_close['triage']==[] and after_close['plans']==[]
+      and after_close['completed']==0,
+      'marco 5: vínculo encerrado revoga visão assistencial profissional')
+    student_after_close=journey_snapshot(stack,student,care_id)
+    check(len(student_after_close['triage'])==1 and student_after_close['completed']>=2,
+      'marco 5: aluno conserva seu histórico autorizado após encerramento')
     check(stack.rows('ja_training_plans',professional) == [],'profissional perde acesso após encerramento')
     check(len(stack.rows('ja_training_plans',student)) == 3,'aluno mantém histórico após encerramento')
     status, _, _=submit_session(stack,student,entry)

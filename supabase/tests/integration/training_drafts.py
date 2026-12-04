@@ -2,6 +2,7 @@
 import os
 import tempfile
 import uuid
+import time
 
 from run import Stack, check, Failure, ROOT
 
@@ -67,7 +68,20 @@ def exercise(stack):
       (id,plan_version_id,exercise_key,variant_key,exercise_order,target_sets,target_repetitions)
     values ('{EXERCISE}','{VERSION}','squat','free',1,3,10);
     """)
+    installed = stack.sql("select count(*) from pg_proc where pronamespace='public'::regnamespace and proname in ('ja_training_save_draft','ja_training_get_draft');").stdout.strip()
+    check(installed == '2', 'ambas RPCs instaladas no Supabase descartável')
     stack.sql("notify pgrst, 'reload schema';")
+    ready = False
+    for _ in range(30):
+        status, data, _ = rpc(stack, outsider, 'ja_training_save_draft', {
+            'p_draft': DRAFT, 'p_plan': PLAN, 'p_plan_version': VERSION,
+            'p_expected_revision': 0, 'p_executions': []
+        })
+        if not (status == 404 and isinstance(data, dict) and data.get('code') == 'PGRST202'):
+            ready = True
+            break
+        time.sleep(0.5)
+    check(ready, 'catálogo RPC do PostgREST atualizado antes da validação JWT')
 
     payload = {
         'p_draft': DRAFT, 'p_plan': PLAN, 'p_plan_version': VERSION,

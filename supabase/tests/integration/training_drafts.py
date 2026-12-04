@@ -114,8 +114,9 @@ def exercise(stack):
           and loaded['executions'][0]['sets'][0]['repetitions'] is None,
           'retomada recupera série parcial preservando null e zero')
 
-    status, _, _ = rpc(stack, student, 'ja_training_save_draft', second)
-    check(status in (400, 409), 'revisão antiga não sobrescreve dados')
+    status, conflict, _ = rpc(stack, student, 'ja_training_save_draft', second)
+    check(status >= 400 and isinstance(conflict, dict) and conflict.get('code') == '40001',
+          'revisão antiga rejeitada pelo SQLSTATE 40001 sem sobrescrita')
     status, _, _ = stack.api('/rest/v1/ja_training_session_drafts?select=*', student)
     check(status in (401, 403), 'JWT do aluno não acessa diretamente tabela privada')
 

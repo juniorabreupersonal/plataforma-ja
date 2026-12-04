@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateTrainingDraft,checkDraftRevision} from '../../src/lib/training/draft-payload.mjs';
+const id1='11111111-1111-4111-8111-111111111111';
+const id2='22222222-2222-4222-8222-222222222222';
+const id3='33333333-3333-4333-8333-333333333333';
+const id4='44444444-4444-4444-8444-444444444444';
+const base=()=>({draftId:id1,planId:id2,planVersionId:id3,revision:0,executions:[]});
+const set=(overrides={})=>({kind:'warmup',repetitions:null,loadKg:null,restSeconds:null,rir:null,rpe:null,...overrides});
+test('empty but identified draft is allowed, with no session PSE',()=>{const r=validateTrainingDraft(base());assert.equal(r.ok,true);assert.equal('sessionPse' in r.value,false);});
+test('partial warmup and working sets preserve null distinctly from zero',()=>{const x=base();x.executions=[{exerciseId:id4,sets:[set(),set({kind:'working',repetitions:0,loadKg:0,rir:0,rpe:0})]}];const r=validateTrainingDraft(x);assert.equal(r.ok,true);assert.equal(r.value.executions[0].sets[0].repetitions,null);assert.equal(r.value.executions[0].sets[1].loadKg,0);});
+test('PSE cannot be stored in a draft',()=>{const x=base();x.sessionPse=5;assert.equal(validateTrainingDraft(x).reason,'session_pse_only_on_completion');});
+test('duplicate exercises are rejected',()=>{const x=base();x.executions=[{exerciseId:id4,sets:[]},{exerciseId:id4,sets:[]}];assert.equal(validateTrainingDraft(x).reason,'invalid_or_duplicate_exercise');});
+test('missing or string-number series fields are rejected',()=>{const x=base();x.executions=[{exerciseId:id4,sets:[{kind:'working',repetitions:'12',loadKg:null,restSeconds:null,rir:null,rpe:null}]}];assert.equal(validateTrainingDraft(x).reason,'invalid_set_values');});
+test('more than 150 sets across exercises is rejected',()=>{const x=base();for(let i=0;i<6;i++){const id=(10+i).toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';x.executions.push({exerciseId:id,sets:Array.from({length:30},()=>set())});}assert.equal(validateTrainingDraft(x).reason,'too_many_sets');});
+test('revision conflict and completed drafts cannot be overwritten',()=>{assert.deepEqual(checkDraftRevision(3,3,'draft'),{ok:true,nextRevision:4});assert.equal(checkDraftRevision(2,3,'draft').reason,'revision_conflict');assert.equal(checkDraftRevision(3,3,'completed').reason,'draft_not_editable');});
+test('invalid draft IDs and revisions are rejected',()=>{const x=base();x.planVersionId='wrong';assert.equal(validateTrainingDraft(x).reason,'invalid_identity');const y=base();y.revision=-1;assert.equal(validateTrainingDraft(y).reason,'invalid_revision');});

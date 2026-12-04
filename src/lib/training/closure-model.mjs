@@ -3,6 +3,7 @@
 import { validateTrainingPayload } from './session-payload.mjs';
 
 const fail = (reason) => ({ ok: false, reason });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const intents = new Set(['finished', 'ended_early']);
 const states = new Set(['draft', 'completed', 'partial', 'discarded']);
 
@@ -18,6 +19,7 @@ export function prepareTrainingClosure({ draft, completion, intent, expectedRevi
       draft.revision !== expectedRevision) return fail('revision_conflict');
   if (!intents.has(intent)) return fail('invalid_close_intent');
   if (!completion || typeof completion !== 'object' || Array.isArray(completion)) return fail('invalid_completion');
+  if (!UUID.test(draft.draftId || '') || !UUID.test(completion.requestId || '')) return fail('invalid_submission_identity');
   if (completion.planId !== draft.planId ||
       completion.planVersionId !== draft.planVersionId) return fail('prescription_version_mismatch');
   // For a draft, exercise sets may still be incomplete. At closure, the

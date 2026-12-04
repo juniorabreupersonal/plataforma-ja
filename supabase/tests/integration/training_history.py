@@ -283,9 +283,10 @@ def exercise(stack):
     # Marco 5: encerramento do vínculo revoga leitura do profissional, mas
     # mantém para o aluno o histórico permitido em sua própria conta.
     after_close=journey_snapshot(stack,professional,care_id)
-    check(after_close['care']==[] and after_close['triage']==[] and after_close['plans']==[]
+    check(len(after_close['care'])==1 and after_close['care'][0]['status']=='ended'
+      and after_close['triage']==[] and after_close['plans']==[]
       and after_close['completed']==0,
-      'marco 5: vínculo encerrado revoga visão assistencial profissional')
+      'marco 5: vínculo encerrado permanece como histórico, sem dados assistenciais ao profissional')
     student_after_close=journey_snapshot(stack,student,care_id)
     check(len(student_after_close['triage'])==1 and student_after_close['completed']>=2,
       'marco 5: aluno conserva seu histórico autorizado após encerramento')

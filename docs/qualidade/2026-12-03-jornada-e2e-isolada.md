@@ -10,7 +10,7 @@ Marcos verificados:
 2. Triagem consentida, revisão indicando informações adicionais, aluno e profissional vinculados capazes de consultar seu estado, outro profissional impedido.
 3. Prescrição criada por profissional autorizado e ativada somente por sua aprovação.
 4. Sessão concluída acrescentada ao histórico do titular, sem criar indicadores disponíveis a terceiros.
-5. Encerramento do vínculo remove acesso assistencial do profissional, preservando histórico permitido ao aluno.
+5. Encerramento do vínculo preserva o registro histórico do vínculo como encerrado para os participantes, mas remove do profissional o acesso assistencial à triagem, aos planos e às sessões; o aluno conserva o histórico permitido.
 
 ## Limitações e pontos relevantes
 - Este teste **não comprova aptidão para treinar**, nem faz da triagem revisada condição automática de prescrição. O código atual ainda permite ao profissional prescrever independentemente de a triagem inicial estar marcada como `reviewed`. Essa regra clínica/operacional deve ser decidida e testada separadamente antes do uso real. O histórico sintético pré-existente no teste não é um fluxo de novos alunos.

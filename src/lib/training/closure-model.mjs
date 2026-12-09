@@ -3,7 +3,7 @@
 import { validateTrainingPayload } from './session-payload.mjs';
 
 const fail = (reason) => ({ ok: false, reason });
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const intents = new Set(['finished', 'ended_early']);
 const states = new Set(['draft', 'completed', 'partial', 'discarded']);
 

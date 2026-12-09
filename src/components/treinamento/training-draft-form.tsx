@@ -40,6 +40,8 @@ export function TrainingDraftForm({planId,versionId,exercises,allowNew=true}:{pl
     inFlight.current=true;setBusy(true);setPhase("saving");setMessage("Salvando no servidor…");
     try{
       const id=draftId||crypto.randomUUID();
+      // Keep the ID even if the server commits but the response is lost.
+      if(!draftId){setDraftId(id);setResumeId(id);}
       const result=await saveJaTrainingDraft({draftId:id,planId,planVersionId:versionId,revision,executions:payloadRows(rows)});
       if(result.ok&&result.draft){
         setDraftId(result.draft.draftId);setResumeId(result.draft.draftId);

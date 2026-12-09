@@ -18,7 +18,7 @@ function payloadRows(rows:Row[]){
   }))}));
 }
 type Saved={draftId:string;planId:string;planVersionId:string;revision:number;status:string;executions:unknown[]};
-export function TrainingDraftForm({planId,versionId,exercises}:{planId:string;versionId:string;exercises:Exercise[]}){
+export function TrainingDraftForm({planId,versionId,exercises,allowNew=true}:{planId:string;versionId:string;exercises:Exercise[];allowNew?:boolean}){
   const [rows,setRows]=useState<Row[]>(()=>emptyRows(exercises));
   const [draftId,setDraftId]=useState("");
   const [resumeId,setResumeId]=useState("");
@@ -36,7 +36,7 @@ export function TrainingDraftForm({planId,versionId,exercises}:{planId:string;ve
   const count=useMemo(()=>rows.filter(x=>x.selected).reduce((n,x)=>n+x.sets.length,0),[rows]);
   const selected=rows.filter(r=>r.selected);
   const send=async()=>{
-    if(inFlight.current||phase==="closed")return;
+    if(inFlight.current||phase==="closed"||(!draftId&&!allowNew))return;
     inFlight.current=true;setBusy(true);setPhase("saving");setMessage("Salvando no servidor…");
     try{
       const id=draftId||crypto.randomUUID();
@@ -99,6 +99,7 @@ export function TrainingDraftForm({planId,versionId,exercises}:{planId:string;ve
   return <section className="mt-4 space-y-4 rounded-xl border border-white/25 p-4">
     <h4 className="font-semibold">Diário JA — salvar e retomar</h4>
     <p className="text-sm text-slate-300">Homologação isolada. Salve antes de sair. Rascunhos não contam como treinos concluídos.</p>
+    {!allowNew&&<p className="text-sm">Versão substituída: apenas retome rascunhos existentes desta versão. Não é permitido começar um treino novo nela.</p>}
     <p role="status" aria-live="polite" className="text-sm">{message||"Nenhuma gravação confirmada nesta tela."}</p>
     <p className="text-xs">Estado: <strong>{phase==="saving"?"Salvando":phase==="saved"?"Salvo":phase==="closed"?"Encerrado":phase==="error"?"Verificar gravação":"Não salvo"}</strong> • Revisão {revision||"ainda não criada"}</p>
     {draftId&&<div className="text-xs break-all">Identificador de retomada: <code>{draftId}</code></div>}
@@ -123,7 +124,7 @@ export function TrainingDraftForm({planId,versionId,exercises}:{planId:string;ve
         <button type="button" disabled={busy||phase==="closed"||ex.sets.length>=30||count>=150} className="mt-3 rounded border px-3 py-2 text-xs disabled:opacity-50" onClick={()=>{setRows(v=>v.map(r=>r.id===ex.id?{...r,sets:[...r.sets,fresh()]}:r));changed();}}>Adicionar série</button>
       </>}
     </div>)}
-    <button type="button" onClick={send} disabled={busy||phase==="closed"||selected.length>30||count>150} className="rounded bg-[#0B5ED7] px-4 py-3 text-sm font-medium disabled:opacity-50">Salvar progresso</button>
+    <button type="button" onClick={send} disabled={busy||phase==="closed"||(!allowNew&&!draftId)||selected.length>30||count>150} className="rounded bg-[#0B5ED7] px-4 py-3 text-sm font-medium disabled:opacity-50">Salvar progresso</button>
     <div className="space-y-3 border-t border-white/25 pt-4">
       <h5 className="font-medium">Encerrar definitivamente</h5>
       <label className="block text-sm">Tipo de encerramento<select className={css} value={closing} disabled={busy||phase==="closed"} onChange={e=>{setClosing(e.target.value as "completed"|"partial");requestKey.current=null;}}><option value="completed">Treino concluído</option><option value="partial">Treino encerrado parcialmente</option></select></label>

@@ -6,6 +6,7 @@ import { trainingFeatureEnabled } from "@/lib/training/feature";
 import { validateTrainingDraft } from "@/lib/training/draft-payload.mjs";
 
 type Answer = {ok:boolean; message:string; draft?:{draftId:string;planId:string;planVersionId:string;revision:number;status:string;executions:unknown[]};sessionId?:string;status?:string};
+const draftUiEnabled = trainingFeatureEnabled && process.env.JA_TRAINING_DRAFT_UI_ENABLED === "true";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function disabled():Answer {return {ok:false,message:"Diário em homologação isolada. Recurso desativado."};}
 function failure(code?:string):Answer{
@@ -15,7 +16,7 @@ function failure(code?:string):Answer{
   return {ok:false,message:"Não foi possível confirmar a operação. Recarregue o treino antes de tentar novamente."};
 }
 export async function saveJaTrainingDraft(input:unknown):Promise<Answer>{
-  if(!trainingFeatureEnabled)return disabled();
+  if(!draftUiEnabled)return disabled();
   const parsed=validateTrainingDraft(input);
   if(!parsed.ok||!parsed.value)return {ok:false,message:"Revise os exercícios e séries do rascunho."};
   const v=parsed.value;
@@ -33,7 +34,7 @@ export async function saveJaTrainingDraft(input:unknown):Promise<Answer>{
   }catch{return failure();}
 }
 export async function getJaTrainingDraft(id:string):Promise<Answer>{
-  if(!trainingFeatureEnabled)return disabled();
+  if(!draftUiEnabled)return disabled();
   if(!uuid.test(id))return {ok:false,message:"Identificador de treino inválido."};
   const {client}=await requirePanel("student");
   try{
@@ -46,7 +47,7 @@ export async function getJaTrainingDraft(id:string):Promise<Answer>{
 }
 type Finish={draftId:string;revision:number;requestId:string;status:"completed"|"partial";sessionPse:number|null;note:string|null};
 export async function finishJaTrainingDraft(input:Finish):Promise<Answer>{
-  if(!trainingFeatureEnabled)return disabled();
+  if(!draftUiEnabled)return disabled();
   if(!input || !uuid.test(input.draftId||"") || !uuid.test(input.requestId||"")
     || !Number.isSafeInteger(input.revision) || input.revision<1
     || !["completed","partial"].includes(input.status)

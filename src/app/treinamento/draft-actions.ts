@@ -18,7 +18,7 @@ function failure(code?:string):Answer{
 export async function saveJaTrainingDraft(input:unknown):Promise<Answer>{
   if(!draftUiEnabled)return disabled();
   const parsed=validateTrainingDraft(input);
-  if(!parsed.ok||!parsed.value)return {ok:false,message:"Revise os exercícios e séries do rascunho."};
+  if(!parsed.ok||!("value" in parsed)||!parsed.value)return {ok:false,message:"Revise os exercícios e séries do rascunho."};
   const v=parsed.value;
   const {client}=await requirePanel("student");
   try{

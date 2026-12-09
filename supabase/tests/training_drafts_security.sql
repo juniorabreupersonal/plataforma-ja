@@ -120,6 +120,12 @@ select ja_draft_test.assert_true(
   (public.ja_training_get_draft('a0000000-0000-4000-8000-000000000001')->>'revision')='2',
   'falhas de validacao nao modificam versao');
 
+select ja_draft_test.expect_state(
+  $q$select public.ja_training_finish_draft_once(
+    'a0000000-0000-4000-8000-000000000001',2,
+    'b0000000-0000-4000-8000-000000000001','partial',6,null)$q$,
+  '22023','nao encerra rascunho que tem somente aquecimento incompleto');
+
 -- Sem direitos de leitura direta por PostgREST/SQL.
 select ja_draft_test.expect_state(
   'select count(*) from public.ja_training_session_drafts',
@@ -160,7 +166,8 @@ select ja_draft_test.assert_true(
   (public.ja_training_save_draft(
     'a0000000-0000-4000-8000-000000000001',
     '50000000-0000-4000-8000-000000000001',
-    '60000000-0000-4000-8000-000000000001',2,'[]'::jsonb)->>'revision')='3',
+    '60000000-0000-4000-8000-000000000001',2,
+    '[{"exerciseId":"70000000-0000-4000-8000-000000000001","sets":[{"kind":"working","repetitions":10,"loadKg":30,"restSeconds":90,"rir":2,"rpe":8}]}]'::jsonb)->>'revision')='3',
   'rascunho existente conserva versão superseded');
 select ja_draft_test.expect_state(
   $q$select public.ja_training_save_draft(
@@ -168,6 +175,47 @@ select ja_draft_test.expect_state(
     '50000000-0000-4000-8000-000000000001',
     '60000000-0000-4000-8000-000000000001',0,'[]'::jsonb)$q$,
   '23514','novo rascunho nao inicia em versao superseded');
+
+-- Encerramento explícito com versão fixada (já superseded).
+select ja_draft_test.assert_true(
+  (public.ja_training_finish_draft_once(
+    'a0000000-0000-4000-8000-000000000001',3,
+    'b0000000-0000-4000-8000-000000000001','partial',7,'Encerrado antecipadamente')
+      ->>'status')='partial',
+  'aluno encerra rascunho com execucao parcial');
+select ja_draft_test.assert_true(
+  (select count(*)=1 from public.ja_training_sessions where status='partial'
+    and plan_version_id='60000000-0000-4000-8000-000000000001'
+    and session_pse=7),
+  'sessao parcial preserva versao e PSE real');
+select ja_draft_test.assert_true(
+  (select count(*)=1 from public.ja_training_sets where kind='working' and repetitions=10 and load_kg=30),
+  'gravacao final inclui somente serie executada');
+select ja_draft_test.assert_true(
+  (public.ja_training_finish_draft_once(
+    'a0000000-0000-4000-8000-000000000001',3,
+    'b0000000-0000-4000-8000-000000000001','partial',7,'Encerrado antecipadamente')
+      ->>'replayed')='true',
+  'repeticao identica devolve sessao ja finalizada');
+select ja_draft_test.assert_true(
+  (select count(*)=1 from public.ja_training_sessions),
+  'idempotencia nao duplica sessoes');
+select ja_draft_test.expect_state(
+  $q$select public.ja_training_finish_draft_once(
+    'a0000000-0000-4000-8000-000000000001',3,
+    'b0000000-0000-4000-8000-000000000002','partial',7,'Encerrado antecipadamente')$q$,
+  '23505','nova chave nao reabre treino encerrado');
+select ja_draft_test.expect_state(
+  $q$select public.ja_training_finish_draft_once(
+    'a0000000-0000-4000-8000-000000000001',3,
+    'b0000000-0000-4000-8000-000000000001','completed',7,null)$q$,
+  '23505','mesma chave nao pode trocar intencao de encerramento');
+select ja_draft_test.expect_state(
+  $q$select public.ja_training_save_draft(
+    'a0000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000001',
+    '60000000-0000-4000-8000-000000000001',3,'[]'::jsonb)$q$,
+  '40001','treino encerrado nao pode ser alterado como rascunho');
 
 reset role;
 update public.care_relationships set status='ended',ended_at=now(),end_reason='Synthetic ending'

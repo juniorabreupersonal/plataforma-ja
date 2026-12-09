@@ -6,6 +6,10 @@ import { loadAuthorizedTrainingProgress } from "@/lib/training/read-progress";
 import { TrainingProgress } from "@/components/treinamento/progress-chart";
 import { PanelShell, PanelCard } from "@/components/paineis/shell";
 import { FullSessionForm } from "@/components/treinamento/full-session-form";
+import { TrainingDraftForm } from "@/components/treinamento/training-draft-form";
+
+const draftUiEnabled = process.env.JA_TRAINING_DRAFT_UI_ENABLED === "true" &&
+  process.env.JA_TRAINING_ALLOWED_ENVIRONMENT === "isolated-homologation";
 
 type Plan={id:string;care_relationship_id:string;title:string;status:string};
 type Version={id:string;plan_id:string;version_number:number;status:string;phase_label:string};
@@ -32,7 +36,7 @@ async function StudentTrainingPageContent() {
   const sessions=(!sessionsResult.error&&Array.isArray(sessionsResult.data)?sessionsResult.data:[]) as Session[];
   return <PanelShell title="Treinamento JA — Aluno" permissions={permissions}>
     <PanelCard title="Registrar sessão">
-      <p className="text-sm">Homologação com contas sintéticas. Registre vários exercícios e séries em um único envio. Cada envio conclui uma sessão.</p>
+      <p className="text-sm">Homologação com contas sintéticas. {draftUiEnabled?"Salve, retome e encerre seus treinos na interface experimental.":"Registre vários exercícios e séries em um único envio. Cada envio conclui uma sessão."}</p>
       {errors.some(Boolean)&&<p role="alert" className="mt-3">Alguns dados estão indisponíveis. Nenhum resultado ausente deve ser interpretado como zero.</p>}
       {plans.map(plan=>{
         const versionsOfPlan=versions.filter(v=>v.plan_id===plan.id).sort((a,b)=>b.version_number-a.version_number);
@@ -41,7 +45,7 @@ async function StudentTrainingPageContent() {
         return <section key={plan.id} className="mt-5 rounded-lg border border-white/20 p-4">
           <h3 className="font-medium">{plan.title}</h3>
           <p className="mt-2 text-sm">{latest ? `Versão ${latest.version_number} • ${latest.phase_label}` : "Prescrição ainda não disponível"}</p>
-          {available.length>0&&<FullSessionForm key={plan.id} planId={plan.id} exercises={available.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>}
+          {available.length>0&&(draftUiEnabled&&latest?<TrainingDraftForm key={plan.id+latest.id} planId={plan.id} versionId={latest.id} exercises={available.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>:<FullSessionForm key={plan.id} planId={plan.id} exercises={available.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>)}
           {available.length===0&&<p className="mt-3 text-sm">Nenhum exercício aprovado disponível.</p>}
         </section>;
       })}
@@ -55,7 +59,7 @@ async function StudentTrainingPageContent() {
         {s.performed_at?new Date(s.performed_at).toLocaleString("pt-BR"):"Sem data de execução"} • {s.status} • PSE: {s.session_pse??"Não registrada"}
       </li>)}</ul>
       {sessions.length===0&&<p className="text-sm">Nenhuma sessão registrada.</p>}
-      <p className="mt-3 text-xs">O comparativo de exercícios agora utiliza registros disponíveis via RLS. Correções auditadas, sessões parciais e envio idempotente permanecem pendentes.</p>
+      <p className="mt-3 text-xs">Os comparativos utilizam registros autorizados via RLS. Rascunhos não entram no histórico. A interface experimental depende de homologação completa.</p>
     </PanelCard>
   </PanelShell>;
 }

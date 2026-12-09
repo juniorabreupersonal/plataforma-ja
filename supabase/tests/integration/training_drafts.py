@@ -175,7 +175,7 @@ def exercise(stack):
     check(len(recorded) == 1 and recorded[0]['repetitions'] == 10,
           'histórico final só contém série efetivamente executada')
     status, changed, _ = rpc(stack, student, 'ja_training_finish_draft_once',
-                             {**finish_args, 'p_end_status': 'completed'})
+                             {**finish_args, 'p_end_status': 'completed', 'p_ending_note': None})
     check(status >= 400 and isinstance(changed, dict) and changed.get('code') == '23505',
           'mesma chave não muda status da conclusão')
     check(len(stack.rows('ja_training_sessions', student)) == 1,

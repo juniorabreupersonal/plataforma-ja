@@ -39,6 +39,7 @@ def exercise(stack):
         'supabase/proposals/202612020002_training_write_rpcs_draft.sql',
         'supabase/proposals/202612030001_training_idempotency_draft.sql',
         'supabase/proposals/202612040001_training_drafts_draft.sql',
+        'supabase/proposals/202612090001_training_draft_finalization_draft.sql',
     ]:
         stack.sql((ROOT / sql).read_text())
     o, p, s, q = [user_id(v) for v in (owner, professional, student, other_professional)]
@@ -68,8 +69,8 @@ def exercise(stack):
       (id,plan_version_id,exercise_key,variant_key,exercise_order,target_sets,target_repetitions)
     values ('{EXERCISE}','{VERSION}','squat','free',1,3,10);
     """)
-    installed = stack.sql("select count(*) from pg_proc where pronamespace='public'::regnamespace and proname in ('ja_training_save_draft','ja_training_get_draft');").stdout.strip()
-    check(installed == '2', 'ambas RPCs instaladas no Supabase descartável')
+    installed = stack.sql("select count(*) from pg_proc where pronamespace='public'::regnamespace and proname in ('ja_training_save_draft','ja_training_get_draft','ja_training_finish_draft_once');").stdout.strip()
+    check(installed == '3', 'três RPCs instaladas no Supabase descartável')
     stack.sql("notify pgrst, 'reload schema';")
     ready = False
     for _ in range(30):
@@ -82,6 +83,21 @@ def exercise(stack):
             break
         time.sleep(0.5)
     check(ready, 'catálogo RPC do PostgREST atualizado antes da validação JWT')
+
+    finish_args = {
+        'p_draft': DRAFT, 'p_expected_revision': 2,
+        'p_request_id': 'b0000000-0000-4000-8000-000000000001',
+        'p_end_status': 'partial', 'p_session_pse': 7,
+        'p_ending_note': 'Synthetic early ending'
+    }
+    finish_ready = False
+    for _ in range(30):
+        code, response, _ = rpc(stack, outsider, 'ja_training_finish_draft_once', finish_args)
+        if not (code == 404 and isinstance(response, dict) and response.get('code') == 'PGRST202'):
+            finish_ready = True
+            break
+        time.sleep(0.5)
+    check(finish_ready, 'RPC de finalização disponível no catálogo PostgREST')
 
     payload = {
         'p_draft': DRAFT, 'p_plan': PLAN, 'p_plan_version': VERSION,
@@ -124,13 +140,49 @@ def exercise(stack):
           'rascunho não gera sessão concluída')
     stack.sql(f"""update public.ja_training_plan_versions
        set status='superseded' where id='{VERSION}';""")
+    status, invalid, _ = rpc(stack, student, 'ja_training_finish_draft_once', finish_args)
+    check(status >= 400 and isinstance(invalid, dict) and invalid.get('code') == '22023',
+          'sessão com aquecimento incompleto não pode ser encerrada')
+    completed_sets = [{
+        'exerciseId': EXERCISE,
+        'sets': [{'kind':'working','repetitions':10,'loadKg':30,
+                  'restSeconds':90,'rir':2,'rpe':8}]
+    }]
     status, saved, _ = rpc(stack, student, 'ja_training_save_draft',
-                            {**payload, 'p_expected_revision': 2})
+                            {**payload, 'p_expected_revision': 2, 'p_executions': completed_sets})
     check(status == 200 and saved['revision'] == 3,
           'versão superseded é preservada no rascunho existente')
     status, _, _ = rpc(stack, student, 'ja_training_save_draft',
                         {**payload, 'p_draft': str(uuid.uuid4()), 'p_expected_revision': 0})
     check(status in (400, 409), 'novo rascunho não usa prescrição substituída')
+
+    finish_args = {**finish_args, 'p_expected_revision': 3}
+    for actor in (owner, professional, other_professional, outsider):
+        status, response, _ = rpc(stack, actor, 'ja_training_finish_draft_once', finish_args)
+        check(denied(status, response), 'encerramento rejeita JWT de usuário não autorizado')
+    status, closed, _ = rpc(stack, student, 'ja_training_finish_draft_once', finish_args)
+    check(status == 200 and closed['status'] == 'partial' and closed['replayed'] is False,
+          'aluno encerra uma sessão parcialmente executada')
+    session_id = closed['sessionId']
+    status, replay, _ = rpc(stack, student, 'ja_training_finish_draft_once', finish_args)
+    check(status == 200 and replay['sessionId'] == session_id and replay['replayed'] is True,
+          'mesma chave recupera sessão sem duplicação')
+    completed = stack.rows('ja_training_sessions', student)
+    check(len(completed) == 1 and completed[0]['id'] == session_id
+          and completed[0]['status'] == 'partial' and completed[0]['plan_version_id'] == VERSION,
+          'sessão parcial final conserva prescrição original')
+    recorded = stack.rows('ja_training_sets', student)
+    check(len(recorded) == 1 and recorded[0]['repetitions'] == 10,
+          'histórico final só contém série efetivamente executada')
+    status, changed, _ = rpc(stack, student, 'ja_training_finish_draft_once',
+                             {**finish_args, 'p_end_status': 'completed', 'p_ending_note': None})
+    check(status >= 400 and isinstance(changed, dict) and changed.get('code') == '23505',
+          'mesma chave não muda status da conclusão')
+    check(len(stack.rows('ja_training_sessions', student)) == 1,
+          'replay incompatível não cria outra sessão')
+    status, _, _ = rpc(stack, student, 'ja_training_save_draft',
+                        {**payload, 'p_expected_revision': 3})
+    check(status >= 400, 'não permite reabrir rascunho encerrado')
 
     stack.sql(f"""update public.care_relationships
        set status='ended',ended_at=now(),end_reason='Synthetic ending'

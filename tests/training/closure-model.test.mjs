@@ -9,7 +9,7 @@ const draft={draftId:a,planId:b,planVersionId:c,revision:3,status:'draft'};
 const completion={planId:b,planVersionId:c,requestId:d,sessionPse:6,executions:[{exerciseId:a,sets:[{kind:'working',repetitions:8,loadKg:40,restSeconds:90,rir:2,rpe:8}]}]};
 test('intentional early close is a final partial session, not a resumable draft',()=>{
   const result=prepareTrainingClosure({draft,completion,intent:'ended_early',expectedRevision:3});
-  assert.equal(result.ok,true);
+  assert.equal(result.ok,true,JSON.stringify(result));
   assert.equal(result.value.status,'partial');
   assert.equal(isFinalTrainingStatus(result.value.status),true);
   assert.equal(isResumableTrainingStatus(result.value.status),false);

@@ -1,0 +1,41 @@
+name: JA training drafts - disposable Supabase Auth
+on:
+  pull_request:
+    branches:
+      - main
+      - test/diario-ja-rascunhos-sql-isolado-20261204
+    paths:
+      - 'supabase/proposals/**'
+      - 'supabase/tests/integration/training_drafts.py'
+      - 'supabase/tests/integration/run.py'
+      - '.github/workflows/training-drafts-supabase.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ja-draft-jwt-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  jwt-drafts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Supabase CLI with checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ja-supabase-cli
+          cd /tmp/ja-supabase-cli
+          base=https://github.com/supabase/cli/releases/download/v2.122.0
+          curl --fail --silent --show-error --location --proto '=https' "$base/supabase_2.122.0_linux_amd64.tar.gz" -o supabase_2.122.0_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --proto '=https' "$base/checksums.txt" -o checksums.txt
+          grep ' supabase_2.122.0_linux_amd64.tar.gz$' checksums.txt > selected.sha256
+          sha256sum --check selected.sha256
+          tar -xzf supabase_2.122.0_linux_amd64.tar.gz supabase
+          echo /tmp/ja-supabase-cli >> "$GITHUB_PATH"
+      - name: Validate Python syntax
+        run: python3 -m py_compile supabase/tests/integration/training_drafts.py
+      - name: Test local Auth/JWT/PostgREST with synthetic users
+        run: python3 supabase/tests/integration/training_drafts.py

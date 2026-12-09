@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - test/diario-ja-rascunhos-sql-isolado-20261204
+      - feat/diario-ja-finalizacao-transacional-20261209
     paths:
       - 'supabase/proposals/**'
       - 'supabase/tests/integration/training_drafts.py'

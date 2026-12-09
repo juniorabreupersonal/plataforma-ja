@@ -24,7 +24,7 @@ async function StudentTrainingPageContent() {
   // RLS é a fonte de autorização: nenhum ID do aluno é aceito do navegador.
   const [plansResult,versionsResult,exercisesResult,sessionsResult]=await Promise.all([
     client.from("ja_training_plans").select("id,care_relationship_id,title,status").eq("status","active").limit(50),
-    client.from("ja_training_plan_versions").select("id,plan_id,version_number,status,phase_label").eq("status","approved").limit(100),
+    client.from("ja_training_plan_versions").select("id,plan_id,version_number,status,phase_label").in("status",["approved","superseded"]).limit(100),
     client.from("ja_training_plan_exercises").select("id,plan_version_id,exercise_key,variant_key,target_sets,target_repetitions,target_load_kg").limit(150),
     client.from("ja_training_sessions").select("id,plan_id,performed_at,status,session_pse").order("created_at",{ascending:false}).limit(30)
   ]);
@@ -40,12 +40,20 @@ async function StudentTrainingPageContent() {
       {errors.some(Boolean)&&<p role="alert" className="mt-3">Alguns dados estão indisponíveis. Nenhum resultado ausente deve ser interpretado como zero.</p>}
       {plans.map(plan=>{
         const versionsOfPlan=versions.filter(v=>v.plan_id===plan.id).sort((a,b)=>b.version_number-a.version_number);
-        const latest=versionsOfPlan[0];
+        const latest=versionsOfPlan.find(v=>v.status==="approved");
         const available=latest ? exercises.filter(e=>e.plan_version_id===latest.id):[];
         return <section key={plan.id} className="mt-5 rounded-lg border border-white/20 p-4">
           <h3 className="font-medium">{plan.title}</h3>
           <p className="mt-2 text-sm">{latest ? `Versão ${latest.version_number} • ${latest.phase_label}` : "Prescrição ainda não disponível"}</p>
           {available.length>0&&(draftUiEnabled&&latest?<TrainingDraftForm key={plan.id+latest.id} planId={plan.id} versionId={latest.id} exercises={available.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>:<FullSessionForm key={plan.id} planId={plan.id} exercises={available.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>)}
+          {draftUiEnabled&&versionsOfPlan.filter(v=>v.status==="superseded").map(older=>{
+            const oldExercises=exercises.filter(e=>e.plan_version_id===older.id);
+            return oldExercises.length>0?<details key={older.id} className="mt-4 rounded-lg border border-white/20 p-3">
+              <summary className="cursor-pointer text-sm">Recuperar rascunho de versão anterior {older.version_number} — {older.phase_label}</summary>
+              <TrainingDraftForm key={plan.id+older.id} planId={plan.id} versionId={older.id} allowNew={false}
+                exercises={oldExercises.map(e=>({id:e.id,label:`${e.exercise_key} • ${e.variant_key} | Meta: ${e.target_sets} × ${e.target_repetitions}`,targetSets:e.target_sets,targetRepetitions:e.target_repetitions,targetLoadKg:e.target_load_kg}))}/>
+            </details>:null;
+          })}
           {available.length===0&&<p className="mt-3 text-sm">Nenhum exercício aprovado disponível.</p>}
         </section>;
       })}

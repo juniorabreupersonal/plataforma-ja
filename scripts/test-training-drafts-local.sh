@@ -33,6 +33,7 @@ echo "PostgreSQL descartável disponível; iniciando validação SQL."
   cat "$root/supabase/proposals/202612020002_training_write_rpcs_draft.sql"
   cat "$root/supabase/proposals/202612030001_training_idempotency_draft.sql"
   cat "$root/supabase/proposals/202612040001_training_drafts_draft.sql"
+  cat "$root/supabase/proposals/202612090001_training_draft_finalization_draft.sql"
   cat "$root/supabase/tests/training_drafts_security.sql"
 } | docker exec --interactive "$id" psql -X -U postgres -d postgres -v ON_ERROR_STOP=on --quiet
 echo "PostgreSQL descartável: testes de rascunhos passaram."

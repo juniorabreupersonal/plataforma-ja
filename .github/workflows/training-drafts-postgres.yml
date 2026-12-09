@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - feat/diario-ja-persistencia-rascunhos-20261204
+      - test/diario-ja-rascunhos-jwt-isolado-20261204
     paths:
       - 'supabase/proposals/**'
       - 'supabase/tests/training_drafts_security.sql'

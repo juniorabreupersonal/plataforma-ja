@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Generate Next.js route/layout types
+        run: npx next typegen
       - name: Check TypeScript
         run: npx tsc --noEmit
       - name: Lint changed UI and server actions

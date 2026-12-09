@@ -1,0 +1,34 @@
+name: JA training draft UI - static checks
+on:
+  pull_request:
+    branches:
+      - main
+      - test/diario-ja-finalizacao-jwt-20261209
+    paths:
+      - 'src/app/treinamento/draft-actions.ts'
+      - 'src/app/aluno/treinamento/page.tsx'
+      - 'src/components/treinamento/training-draft-form.tsx'
+      - 'src/lib/training/**'
+      - '.github/workflows/training-draft-ui.yml'
+permissions:
+  contents: read
+jobs:
+  static-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check TypeScript
+        run: npx tsc --noEmit
+      - name: Lint changed UI and server actions
+        run: npx eslint src/app/treinamento/draft-actions.ts src/app/aluno/treinamento/page.tsx src/components/treinamento/training-draft-form.tsx
+      - name: Run pure training domain tests
+        run: node --test tests/training/draft-payload.test.mjs tests/training/closure-model.test.mjs
